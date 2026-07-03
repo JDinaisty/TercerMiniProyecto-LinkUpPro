@@ -1,0 +1,48 @@
+﻿@model Application.ViewModels.BattleshipVMs.CreateMatchVM
+@{
+    ViewData["Title"] = "Nueva Partida";
+    Layout = "_LayoutBattleship";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card bg-dark border-light">
+            <div class="card-header border-light">
+                <h5 class="mb-0 fw-bold">Iniciar Nueva Partida</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="get" class="d-flex gap-2 mb-4">
+                    <input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control bg-secondary text-white border-secondary" placeholder="Buscar amigo por usuario..." />
+                    <button type="submit" class="btn btn-outline-info">Buscar</button>
+                    <a asp-action="Create" class="btn btn-outline-light">Limpiar</a>
+                </form>
+
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="list-group mb-4" style="max-height: 400px; overflow-y: auto;">
+                        @if (Model.AvailableFriends.Any())
+                        {
+                            @foreach (var f in Model.AvailableFriends)
+                            {
+                                <label class="list-group-item bg-secondary text-light border-dark d-flex align-items-center cursor-pointer">
+                                    <input class="form-check-input me-3" type="radio" name="SelectedFriendId" value="@f.Id" required>
+                                    <img src="@(string.IsNullOrEmpty(f.ProfilePicture) ? "/images/default-avatar.png" : f.ProfilePicture)" class="rounded-circle me-3" width="40" height="40" style="object-fit:cover;" />
+                                    <span class="fw-bold">@f.Username</span>
+                                </label>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-center text-muted py-3">No hay amigos disponibles para jugar.</p>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-outline-light">Volver Atrás</a>
+                        <button type="submit" class="btn btn-primary fw-bold" @(!Model.AvailableFriends.Any() ? "disabled" : "")>Iniciar Partida</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

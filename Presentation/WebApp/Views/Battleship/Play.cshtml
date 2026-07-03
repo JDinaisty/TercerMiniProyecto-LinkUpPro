@@ -1,0 +1,91 @@
+﻿@model Application.ViewModels.BattleshipVMs.PlayBoardVM
+@{
+    ViewData["Title"] = "Batalla en Curso";
+    Layout = "_LayoutBattleship";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 text-center">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        <div class="mb-4">
+            @if (!Model.OpponentIsReady)
+            {
+                <div class="alert alert-warning fw-bold"><i class="bi bi-hourglass-split"></i> El otro jugador aún no termina de configurar sus barcos.</div>
+            }
+            else if (Model.IsMyTurn)
+            {
+                <div class="alert alert-success fw-bold"><i class="bi bi-crosshair"></i> ¡Es tu turno de atacar!</div>
+            }
+            else
+            {
+                <div class="alert alert-danger fw-bold"><i class="bi bi-shield-shaded"></i> Es el turno del oponente. Espera el ataque.</div>
+            }
+        </div>
+
+        <!-- Tablero de Ataque (Radar) -->
+        <div class="battle-board d-inline-grid p-2 bg-secondary rounded shadow mb-4" style="grid-template-columns: repeat(12, 40px); gap: 2px;">
+            @for (int y = 0; y < 12; y++)
+            {
+                for (int x = 0; x < 12; x++)
+                {
+                    var attack = Model.MyAttacks.FirstOrDefault(a => a.X == x && a.Y == y);
+                    string bgClass = "bg-light";
+                    bool isAlreadyAttacked = attack != null;
+
+                    if (isAlreadyAttacked)
+                    {
+                        bgClass = attack.IsHit ? "bg-danger" : "bg-success";
+                    }
+
+                    <div class="board-cell border border-dark @bgClass @(Model.IsMyTurn && Model.OpponentIsReady && !isAlreadyAttacked ? "cursor-pointer hover-target" : "")"
+                         style="width: 40px; height: 40px; transition: 0.2s;"
+                         onclick="@(Model.IsMyTurn && Model.OpponentIsReady && !isAlreadyAttacked ? $"attack({x},{y})" : "")">
+                        @if (isAlreadyAttacked)
+                        {
+                            <i class="bi @(attack.IsHit ? "bi-explosion text-white" : "bi-water text-white")" style="font-size:1.2rem;"></i>
+                        }
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="d-flex justify-content-center gap-3">
+            <a asp-action="Play" asp-route-id="@Model.MatchId" class="btn btn-info fw-bold"><i class="bi bi-arrow-clockwise"></i> Refrescar pantalla</a>
+            <a asp-action="Index" class="btn btn-outline-light"><i class="bi bi-arrow-left"></i> Volver Atrás</a>
+
+            <form asp-action="Surrender" method="post" onsubmit="return confirm('¿Está seguro que desea rendirse?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="matchId" value="@Model.MatchId" />
+                <button type="submit" class="btn btn-danger fw-bold"><i class="bi bi-flag"></i> Rendirse</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Formulario oculto para ejecutar el ataque -->
+<form id="attackForm" asp-action="Attack" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="matchId" value="@Model.MatchId" />
+    <input type="hidden" id="attackX" name="x" value="" />
+    <input type="hidden" id="attackY" name="y" value="" />
+</form>
+
+@section Scripts {
+    <script>
+        function attack(x, y) {
+            document.getElementById('attackX').value = x;
+            document.getElementById('attackY').value = y;
+            document.getElementById('attackForm').submit();
+        }
+    </script>
+    <style>
+        .hover-target:hover {
+            background-color: #ffc107 !important;
+            cursor: crosshair;
+        }
+    </style>
+}

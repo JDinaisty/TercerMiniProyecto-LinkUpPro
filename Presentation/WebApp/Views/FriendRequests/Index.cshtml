@@ -1,0 +1,154 @@
+﻿@using System.Security.Claims
+@model Application.ViewModels.RequestsIndexVM
+@{
+    ViewData["Title"] = "Solicitudes de Amistad";
+    Layout = "_LayoutPrivate";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<!-- Contenedor para mostrar mensajes de error de contenido no disponible -->
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show fw-bold mb-4 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-dark mb-0">Gestión de Solicitudes</h3>
+    <!-- Botón hacia la pantalla de Nueva Solicitud exigido por la rúbrica -->
+    <a asp-action="Create" asp-route-currentUser="@currentUserId" class="btn btn-primary fw-bold rounded-pill shadow-sm">
+        <i class="bi bi-person-plus-fill me-1"></i> Nueva solicitud de amistad
+    </a>
+</div>
+
+<!-- Navegación por Pestañas -->
+<ul class="nav nav-tabs fw-bold mb-4" id="requestsTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active text-primary" data-bs-toggle="tab" data-bs-target="#received" type="button" role="tab">
+            <i class="bi bi-box-arrow-in-down-left me-1"></i> Pendientes de Responder
+            @if (Model.PendingCount > 0)
+            {
+                <span class="badge bg-danger rounded-pill ms-1">@Model.PendingCount</span>
+            }
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link text-primary" data-bs-toggle="tab" data-bs-target="#sent" type="button" role="tab">
+            <i class="bi bi-box-arrow-up-right me-1"></i> Solicitudes Enviadas
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: SOLICITUDES RECIBIDAS (PENDIENTES) -->
+    <!-- ========================================== -->
+    <div class="tab-pane fade show active" id="received" role="tabpanel">
+        <div class="row">
+            @if (Model.ReceivedRequests is not null && Model.ReceivedRequests.Any())
+            {
+                foreach (var user in Model.ReceivedRequests)
+                {
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <img src="@(string.IsNullOrEmpty(user.SenderProfilePictureUrl) ? "/images/default-profile.png" : user.SenderProfilePictureUrl)"
+                                         class="rounded-circle me-3" width="50" height="50" style="object-fit:cover;" />
+                                    <div>
+                                        <h6 class="fw-bold mb-0">@user.SenderFullName</h6>
+                                        <small class="text-muted">@@@user.SenderUserName</small><br />
+                                        <small class="text-secondary fw-bold" style="font-size: 0.75rem;">@user.CommonFriendsCount amigos en común</small>
+                                    </div>
+                                </div>
+                                <div class="text-muted small mb-3">
+                                    <i class="bi bi-clock"></i> Fecha de Envio: @user.DisplaySentDate
+                                </div>
+
+                                <!-- Acciones Seguras Dinámicas -->
+                                <div class="d-flex gap-2">
+                                    <!-- ACEPTAR -->
+                                    <form asp-action="Accept" asp-route-senderId="@currentUserId" method="post" class="w-50" onsubmit="return confirm('¿Está seguro que desea aceptar la solicitud de amistad del usuario @@@user.SenderUserName?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="RequestId" value="@user.RequestId" />
+                                        <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Aceptar</button>
+                                    </form>
+                                    <!-- RECHAZAR -->
+                                    <form asp-action="Reject" asp-route-senderId="@currentUserId"  method="post" class="w-50" onsubmit="return confirm('¿Está seguro que desea rechazar la solicitud de amistad del usuario @@@user.SenderUserName?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="RequestId" value="@user.RequestId" />
+                                        <button type="submit" class="btn btn-light btn-sm w-100 fw-bold text-danger border">Rechazar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center text-muted py-4">No tiene solicitudes de amistad pendientes de responder.</div>
+            }
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: SOLICITUDES ENVIADAS -->
+    <!-- ========================================== -->
+    <div class="tab-pane fade" id="sent" role="tabpanel">
+        <div class="list-group shadow-sm">
+            @if (Model.SentRequests is not null && Model.SentRequests.Any())
+            {
+                foreach (var user in Model.SentRequests)
+                {
+                    <div class="list-group-item border-0 d-flex justify-content-between align-items-center p-3 mb-2 rounded bg-white">
+                        <div class="d-flex align-items-center">
+                            <img src="@(string.IsNullOrEmpty(user.ReceiverProfilePictureUrl) ? "/images/default-profile.png" : user.ReceiverProfilePictureUrl)"
+                                 class="rounded-circle me-3" width="45" height="45" style="object-fit:cover;" />
+                            <div>
+                                <h6 class="fw-bold mb-0">@user.ReceiverFullName <span class="text-muted fw-normal">@@@user.ReceiverUserName</span></h6>
+                                <small class="text-muted d-block mt-1">
+                                    <span class="badge @user.StatusBadgeClass text-dark me-1">@user.StatusText</span>
+                                    Enviada: @user.DisplaySentDate
+                                </small>
+                            </div>
+                        </div>
+
+                        @if (user.IsPending)
+                        {
+                            <!-- Si está "En espera" -> Mostrar Cancelar -->
+                            <form asp-action="Cancel" asp-route-senderId="@currentUserId" method="post" onsubmit="return confirm('¿Está seguro que desea cancelar la solicitud de amistad enviada a @@@user.ReceiverUserName?');">
+                                @Html.AntiForgeryToken()
+                                <!-- Solo dejamos el RequestId como input oculto -->
+                                <input type="hidden" name="RequestId" value="@user.RequestId" />
+
+                                <button type="submit" class="btn btn-outline-danger btn-sm fw-bold rounded-pill">
+                                    Cancelar solicitud
+                                </button>
+                            </form>
+
+                        }
+                        else
+                        {
+                            <!-- Si está Aceptada o Rechazada -> Mostrar Eliminar del Historial (Corregido) -->
+                            <form asp-action="HideFromHistory" asp-route-senderId="@currentUserId" method="post" onsubmit="return confirm('¿Está seguro que desea eliminar esta solicitud de su historial?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="RequestId" value="@user.RequestId" />
+                                <button type="submit" class="btn btn-outline-secondary btn-sm fw-bold rounded-pill">
+                                    Eliminar historial
+                                </button>
+                            </form>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="list-group-item text-center text-muted py-4 border-0">No has enviado ninguna solicitud de amistad todavía.</div>
+            }
+        </div>
+    </div>
+</div>

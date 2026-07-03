@@ -1,0 +1,95 @@
+﻿@model IEnumerable<Application.ViewModels.NotificationVM>
+
+@{
+    ViewData["Title"] = "Notificaciones";
+    Layout = "_LayoutPrivate";
+}
+
+<!-- Contenedor para mostrar mensajes de error de contenido no disponible -->
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show fw-bold mb-4 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex p-2 me-3">
+                <i class="bi bi-bell-fill text-warning fs-4"></i>
+            </div>
+            <h4 class="mb-0 fw-bold">Tus Notificaciones</h4>
+        </div>
+
+        @if (Model.Any(n => !n.IsRead))
+        {
+            <form asp-controller="Notification" asp-action="MarkAllAsRead" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-primary fw-bold">
+                    <i class="bi bi-check-all"></i> Marcar todas como leídas
+                </button>
+            </form>
+        }
+    </div>
+
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="list-group list-group-flush rounded-bottom">
+                @foreach (var notif in Model)
+                {
+                    <div class="list-group-item p-3 @(!notif.IsRead ? "bg-light border-start border-4 border-primary" : "")">
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <!-- Toda la fila funciona como enlace al Post siempre que tenga ReferenceId -->
+                            <a asp-controller="Notification" asp-action="GoToPost" asp-route-id="@notif.Id"
+                               class="d-flex align-items-center text-decoration-none w-100 me-3">
+
+                                <div class="position-relative me-3">
+                                    <img src="@(string.IsNullOrEmpty(notif.ActorProfilePicture) ? "/images/default-avatar.png" : notif.ActorProfilePicture)"
+                                         class="rounded-circle border" width="48" height="48" style="object-fit:cover;" />
+                                    <!-- Badge con el icono del tipo de interacción (comentario, reacción, etc.) -->
+                                    <span class="position-absolute bottom-0 end-0 badge rounded-circle p-1 @notif.BadgeColorClass text-white border border-white" style="font-size: 0.65rem;">
+                                        <i class="bi @notif.IconClass"></i>
+                                    </span>
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <p class="mb-1 text-dark @(!notif.IsRead ? "fw-bold" : "")">
+                                        @notif.Message
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i> @notif.TimeAgo
+                                    </small>
+                                </div>
+                            </a>
+
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!notif.IsRead)
+                                {
+                                    <form asp-controller="Notification" asp-action="MarkAsRead" method="post" class="m-0">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@notif.Id" />
+                                        <button type="submit" class="btn btn-sm btn-light text-primary border rounded-circle" title="Marcar como leída" data-bs-toggle="tooltip">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center text-muted p-5">
+                <i class="bi bi-bell-slash fs-1 text-secondary mb-3 d-block"></i>
+                <h5 class="fw-bold">No tienes notificaciones</h5>
+                <p>Las interacciones de tus amigos aparecerán aquí.</p>
+            </div>
+        }
+    </div>
+</div>

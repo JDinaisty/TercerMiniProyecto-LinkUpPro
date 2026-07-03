@@ -1,0 +1,134 @@
+﻿@using Domain.Enums
+@model Application.ViewModels.BattleshipVMs.PlaceShipsVM
+@{
+    ViewData["Title"] = "Posicionar Barcos";
+    Layout = "_LayoutBattleship";
+}
+
+<div class="row">
+    <div class="col-12 text-center mb-3">
+        <h4 class="fw-bold">Fase 1: Posicionamiento de Flota</h4>
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-dark border-light mb-4">
+            <div class="card-header border-light">
+                <h6 class="mb-0 fw-bold">Barcos Pendientes</h6>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">Selecciona un tamaño de barco para posicionar en el tablero.</p>
+                <div class="d-flex flex-wrap gap-2" id="ship-selector">
+                    @foreach (var size in Model.RemainingShips)
+                    {
+                        <button class="btn btn-outline-info ship-btn" data-size="@size">
+                            Barco de @size <i class="bi bi-record-circle-fill"></i>
+                        </button>
+                    }
+                </div>
+                @if (!Model.RemainingShips.Any())
+                {
+                    <p class="text-success fw-bold"><i class="bi bi-check-circle"></i> Todos los barcos posicionados</p>
+                    <a asp-action="Play" asp-route-id="@Model.MatchId" class="btn btn-primary w-100 mt-3">Ir a la Batalla</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8 text-center">
+        <!-- Generación del tablero 12x12 -->
+        <div class="battle-board d-inline-grid p-2 bg-secondary rounded shadow" style="grid-template-columns: repeat(12, 35px); gap: 2px;">
+            @for (int y = 0; y < 12; y++)
+            {
+                for (int x = 0; x < 12; x++)
+                {
+                    // Validar si esta celda está ocupada por un barco ya posicionado
+                    bool isOccupied = false;
+                    foreach (var s in Model.PlacedShips)
+                    {
+                        // Cálculo rápido de superposición
+                        for (int i = 0; i < s.Size; i++)
+                        {
+                            int cx = s.Direction == ShipDirection.Left ? s.StartX - i : (s.Direction == ShipDirection.Right ? s.StartX + i : s.StartX);
+                            int cy = s.Direction == ShipDirection.Up ? s.StartY - i : (s.Direction == ShipDirection.Down ? s.StartY + i : s.StartY);
+                            if (cx == x && cy == y) isOccupied = true;
+                        }
+                    }
+
+                    <div class="board-cell border border-dark cursor-pointer @(isOccupied ? "bg-dark text-white" : "bg-light")"
+                         data-x="@x" data-y="@y" data-occupied="@isOccupied.ToString().ToLower()"
+                         style="width: 35px; height: 35px;"
+                         onclick="selectCell(this)">
+                        @if (isOccupied)
+                        {
+                            <i class="bi bi-square-fill" style="font-size:0.8rem"></i>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal Oculto para Dirección -->
+<div class="modal fade text-dark" id="directionModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Elegir Dirección</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="SubmitShip" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="matchId" value="@Model.MatchId" />
+                    <input type="hidden" id="inputSize" name="shipSize" value="" />
+                    <input type="hidden" id="inputX" name="startX" value="" />
+                    <input type="hidden" id="inputY" name="startY" value="" />
+
+                    <select name="direction" class="form-select mb-3" required>
+                        <option value="@ShipDirection.Up">Hacia Arriba</option>
+                        <option value="@ShipDirection.Down">Hacia Abajo</option>
+                        <option value="@ShipDirection.Left">Hacia la Izquierda</option>
+                        <option value="@ShipDirection.Right">Hacia la Derecha</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Posicionar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedSize = 0;
+
+        // Seleccionar tamaño de barco
+        document.querySelectorAll('.ship-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.ship-btn').forEach(b => b.classList.remove('active', 'btn-info'));
+                this.classList.add('active', 'btn-info');
+                selectedSize = parseInt(this.getAttribute('data-size'));
+            });
+        });
+
+        // Clic en la celda del grid
+        function selectCell(cell) {
+            if(selectedSize === 0) { alert("Seleccione un barco primero."); return; }
+            if(cell.getAttribute('data-occupied') === 'true') { return; } // Ignorar celdas ocupadas
+
+            document.getElementById('inputSize').value = selectedSize;
+            document.getElementById('inputX').value = cell.getAttribute('data-x');
+            document.getElementById('inputY').value = cell.getAttribute('data-y');
+
+            var modal = new bootstrap.Modal(document.getElementById('directionModal'));
+            modal.show();
+        }
+    </script>
+}

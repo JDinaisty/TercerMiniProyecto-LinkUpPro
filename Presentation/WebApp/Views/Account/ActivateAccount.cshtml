@@ -1,0 +1,58 @@
+﻿@{
+    ViewData["Title"] = "Activacion de cuenta";
+}
+
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+
+<div class="auth-wrapper d-flex justify-content-center align-items-center py-5">
+    <div class="auth-card p-4 p-sm-5 text-center">
+
+        <!-- Icono de Seguridad -->
+        <div class="mb-4">
+            <i class="bi bi-shield-lock-fill text-primary" style="font-size: 5rem;"></i>
+        </div>
+
+        <h2 class="fw-bold text-dark mb-3">Activación de Cuenta</h2>
+
+        @* Usar == true evita el error si ViewBag.Error es null *@
+        @if (ViewBag.Error == true)
+        {
+            <p class="text-danger mb-4 fs-5">
+                @ViewBag.ErrorMessage
+            </p>
+
+            <hr class="mb-4" />
+
+            <p class="small text-secondary mb-4">
+                Reenvíe el correo o inténtelo más tarde.
+            </p>
+        }
+        else
+        {
+            <p class="text-success mb-4 fs-5">
+                @ViewBag.Message
+            </p>
+
+            <hr class="mb-4" />
+
+            <p class="small text-secondary mb-4">
+                Ya puede iniciar sesión si lo desea.
+            </p>
+        }
+        <div class="d-grid gap-2">
+            <!-- Si está logueado lo mandamos al Home, si no, al Login -->
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                    Ir al Inicio
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                    Iniciar sesión
+                </a>
+            }
+        </div>
+    </div>
+</div>

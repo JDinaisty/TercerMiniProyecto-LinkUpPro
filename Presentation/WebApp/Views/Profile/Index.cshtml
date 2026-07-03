@@ -1,0 +1,248 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Identity.Entities
+@using System.Security.Claims
+@inject UserManager<ApplicationUser> UserManager
+@model Application.ViewModels.UserProfileVM
+
+@{
+    ViewData["Title"] = "Mi Perfil";
+    // Utilizamos el layout privado que contiene el Sidebar y Navbar
+    Layout = "_LayoutPrivate";
+
+    // Busca el usuario en la base de datos usando los Claims actuales
+    var usuarioActual = await UserManager.GetUserAsync(User);
+
+    // Verificamos si el usuario viendo el perfil es el dueño de la cuenta
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    bool isMyProfile = usuarioActual != null && usuarioActual.Id == Model.Id;
+}
+
+<!-- Contenedor para mostrar mensajes de error de contenido no disponible -->
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show fw-bold mb-4 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-header bg-white border-0 py-3 d-flex align-items-center">
+        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex p-2 me-3">
+            <i class="bi bi-person-lines-fill text-primary fs-4"></i>
+        </div>
+        <h4 class="mb-0 fw-bold">Configuración de Mi Perfil</h4>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="row">
+            <!-- COLUMNA IZQUIERDA: Información Personal y Foto -->
+            <div class="col-lg-7 pe-lg-4">
+                @if (TempData["ProfileError"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show small py-2 shadow-sm" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ProfileError"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                @if (TempData["ProfileSuccess"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show small py-2 shadow-sm" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i> @TempData["ProfileSuccess"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <!-- FORMULARIO 1: Envia a 'Update' -->
+                <form asp-controller="Profile" asp-action="Update" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger fw-bold small" role="alert" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+                    <h5 class="fw-bold mb-3 text-secondary">Información Personal</h5>
+
+                    <!-- Foto de Perfil Actual -->
+                    <div class="d-flex align-items-center mb-4">
+                        @{
+                            // Obtiene la url de la foto del usuario
+                            var fotoUrl = Model.ProfilePicturePath;
+                        }
+
+                        @if (!string.IsNullOrEmpty(fotoUrl))
+                        {
+                            <!-- Imagen del usuario en círculo si la URL existe -->
+                            <img src="@fotoUrl" alt="Mi Foto de Perfil" class="rounded-circle shadow-sm border" width="80" height="80" style="object-fit: cover;" id="currentProfilePic" />
+                        }
+                        else
+                        {
+                            <!-- Icono de Bootstrap por defecto si no tiene foto cargada -->
+                            <i class="bi bi-person-circle" style="font-size: 1.3rem;"></i>
+                        }
+                        @if (isMyProfile)
+                        {
+                            <div class="ms-3 flex-grow-1">
+                                <label for="ProfilePicture" class="form-label fw-bold small mb-1">Cambiar Foto de Perfil (Opcional)</label>
+                                <input type="file" name="ProfilePicture" id="ProfilePicture" class="form-control form-control-sm" accept="image/jpeg, image/png, image/webp" />
+                                <div class="form-text" style="font-size: 0.75rem;">Formatos: .jpg, .png, .webp (Máx. 5MB)</div>
+                                <span class="text-danger small" data-valmsg-for="ProfilePicture" data-valmsg-replace="true"></span>
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <!-- Campos de Solo Lectura (Requerimiento estricto) -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Nombre de usuario</label>
+                            <!-- Se usa 'readonly' y 'bg-light' para indicar visualmente que no se puede editar -->
+                            <input type="text" name="UserName" class="form-control bg-light text-muted" value="@Model.UserName" readonly title="El nombre de usuario no puede modificarse" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Correo electrónico</label>
+                            <input type="email" name="Email" class="form-control bg-light text-muted" value="@Model.Email" readonly title="El correo electrónico no puede modificarse" />
+                        </div>
+
+                        @if (isMyProfile)
+                        {
+                            <!-- Campos Editables -->
+                            <div class="col-md-6 mt-4">
+                                <label for="FirstName" class="form-label fw-bold small">Nombre <span class="text-danger">*</span></label>
+                                <input type="text" name="Name" id="Name" class="form-control" value="@Model.Name" required />
+                                <span class="text-danger small" data-valmsg-for="Name" data-valmsg-replace="true"></span>
+                            </div>
+                            <div class="col-md-6 mt-4">
+                                <label for="LastName" class="form-label fw-bold small">Apellido <span class="text-danger">*</span></label>
+                                <input type="text" name="LastName" id="LastName" class="form-control" value="@Model.LastName" required />
+                                <span class="text-danger small" data-valmsg-for="LastName" data-valmsg-replace="true"></span>
+                            </div>
+                            <div class="col-md-12 mt-3">
+                                <label for="PhoneNumber" class="form-label fw-bold small">Teléfono <span class="text-danger">*</span></label>
+                                <input type="text" name="Phone" id="Phone" class="form-control" value="@Model.Phone" required />
+                                <span class="text-danger small" data-valmsg-for="Phone" data-valmsg-replace="true"></span>
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- Campos Editables desabilitados -->
+                            <div class="col-md-6 mt-4">
+                                <label class="form-label fw-bold small text-muted">Nombre</label>
+                                <input type="text" name="Name" class="form-control bg-light text-muted" value="@Model.Name" readonly title="El nombre electrónico no puede modificarse" />
+                            </div>
+                            <div class="col-md-6 mt-4">
+                                <label class="form-label fw-bold small text-muted">Apellido </label>
+                                <input type="text" name="LastName" class="form-control bg-light text-muted" value="@Model.LastName" readonly title="El apellido electrónico no puede modificarse" />
+                            </div>
+                            <div class="col-md-12 mt-3">
+                                <label class="form-label fw-bold small text-muted">Teléfono </label>
+                                <input type="text" name="Phone" class="form-control bg-light text-muted" value="@Model.Phone" readonly title="El numero telefonico electrónico no puede modificarse" />
+                            </div>
+                            }
+
+                    </div>
+
+                    @if (isMyProfile)
+                    {
+                        <!-- Botón exclusivo para actualizar los datos personales -->
+                        <div class="d-flex justify-content-end mt-4">
+                            <input type="hidden" name="currentUserId" value="@currentUserId" />
+                            <button type="submit" class="btn btn-primary fw-bold px-4">Actualizar Datos</button>
+                        </div>
+                    }
+
+                </form>
+            </div>
+
+            <!-- CARGAMOS EL PARTIAL SOLO SI EL USUARIO ESTÁ VIENDO SU PROPIO PERFIL -->
+            @if (isMyProfile)
+            {
+                <div class="col-lg-5 border-start ps-lg-4 mt-4 mt-lg-0">
+                    <partial name="_ChangePassword" model="new Application.ViewModels.ChangePasswordVM { UserName = usuarioActual?.UserName}" />
+                </div>
+            }
+        </div>
+
+        <hr class="my-4" />
+
+        @if (isMyProfile)
+        {
+            <!-- Botón de Acción General (Fuera de los formularios) -->
+            <div class="d-flex justify-content-start gap-3">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-light fw-bold px-4">Volver atrás</a>
+            </div>
+        }
+        else
+        {
+            <!-- Botón de Acción General (Fuera de los formularios) -->
+            <div class="d-flex justify-content-start gap-3">
+                <a asp-controller="Friends" asp-action="Index" class="btn btn-light fw-bold px-4">Volver atrás</a>
+            </div>
+        }
+
+
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Validación del lado del cliente -->
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // NOTA: Cambié 'currentPasswordInput' por 'oldPasswordInput' para que coincida con el HTML de tu Partial
+            setupPasswordToggle('toggleCurrentBtn', 'oldPasswordInput', 'toggleCurrentIcon');
+            setupPasswordToggle('toggleNewBtn', 'newPasswordInput', 'toggleNewIcon');
+            setupPasswordToggle('toggleConfirmBtn', 'confirmPasswordInput', 'toggleConfirmIcon');
+
+            function setupPasswordToggle(btnId, inputId, iconId) {
+                const btn = document.getElementById(btnId);
+                const input = document.getElementById(inputId);
+                const icon = document.getElementById(iconId);
+
+                if (btn && input) {
+                    btn.addEventListener('click', function () {
+                        const isPassword = input.getAttribute('type') === 'password';
+                        input.setAttribute('type', isPassword ? 'text' : 'password');
+                        icon.classList.remove(isPassword ? 'bi-eye' : 'bi-eye-slash');
+                        icon.classList.add(isPassword ? 'bi-eye-slash' : 'bi-eye');
+                    });
+                }
+            }
+
+            // 2. Lógica del Indicador de Fortaleza de Contraseña (Requerimiento)
+            const passwordInput = document.getElementById('newPasswordInput');
+            const strengthText = document.getElementById('strengthText');
+
+            if (passwordInput && strengthText) {
+                passwordInput.addEventListener('input', function () {
+                    const val = this.value;
+                    let strength = 0;
+
+                    if (val.length >= 8) strength++; // Mínimo 8 caracteres
+                    if (/[A-Z]/.test(val)) strength++; // Mayúscula
+                    if (/[a-z]/.test(val)) strength++; // Minúscula
+                    if (/[0-9]/.test(val)) strength++; // Número
+                    if (/[^A-Za-z0-9]/.test(val)) strength++; // Carácter especial
+
+                    strengthText.classList.remove('bg-secondary', 'bg-danger', 'bg-warning', 'bg-success');
+
+                    if (val.length === 0) {
+                        strengthText.textContent = "Esperando...";
+                        strengthText.classList.add('bg-secondary');
+                    } else if (strength <= 2) {
+                        strengthText.textContent = "Débil";
+                        strengthText.classList.add('bg-danger');
+                    } else if (strength === 3 || strength === 4) {
+                        strengthText.textContent = "Media";
+                        strengthText.classList.add('bg-warning', 'text-dark');
+                    } else if (strength === 5) {
+                        strengthText.textContent = "Fuerte";
+                        strengthText.classList.add('bg-success');
+                    }
+                });
+            }
+        });
+    </script>
+}

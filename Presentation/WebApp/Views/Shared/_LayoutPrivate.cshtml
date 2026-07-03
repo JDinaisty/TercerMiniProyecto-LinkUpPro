@@ -1,0 +1,111 @@
+﻿<!--
+  <summary>
+  Layout principal para las páginas privadas de la red social (Home, Amigos, Perfil, etc.).
+  Implementa una estructura de cuadrícula (Grid) de Bootstrap dividida en 2 columnas:
+  - 3 columnas (col-md-3) para la barra lateral (Sidebar) de navegación.
+  - 9 columnas (col-md-9) para el contenido principal devuelto por RenderBody().
+  </summary>
+-->
+
+@using Microsoft.AspNetCore.Identity
+@using Identity.Entities
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LinkUp Pro</title>
+    @await RenderSectionAsync("Styles", required: false)
+    <!-- Referencia a Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- Referencia a los estilos personalizados del sitio -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <!-- Iconos de Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+    <!-- Barra de Navegación Superior (Navbar) -->
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark bg-primary shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-globe"></i> LinkUp Pro
+                </a>
+                <!-- Botón responsivo para móviles -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    <ul class="navbar-nav">
+                        <!-- Menú desplegable del usuario autenticado -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white d-flex align-items-center gap-2" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+
+                                @{
+                                    // Busca el usuario en la base de datos usando los Claims actuales
+                                    var usuarioActual = await UserManager.GetUserAsync(User);
+
+                                    // Optiene la url de la foto del usuario
+                                    var fotoUrl = usuarioActual?.ProfilePicturePath;
+                                }
+
+                                @if (!string.IsNullOrEmpty(fotoUrl))
+                                {
+                                    <!-- Imagen del usuario en círculo si la URL existe -->
+                                    <img src="@fotoUrl" alt="Avatar" class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <!-- Icono de Bootstrap por defecto si no tiene foto cargada -->
+                                    <i class="bi bi-person-circle" style="font-size: 1.3rem;"></i>
+                                }
+
+                                <!-- Nombre del usuario autenticado -->
+                                <span>@User.Identity.Name</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index">Mi Perfil</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <!-- Formulario seguro para cerrar sesión evitando peticiones GET (Seguridad CSRF) -->
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item text-danger">Cerrar Sesión</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contenedor Principal con el Grid de 2 Columnas -->
+    <div class="container">
+        <main role="main" class="pb-3">
+            <div class="row">
+                <!-- Columna Izquierda: Componente de la Barra Lateral -->
+                <div class="col-md-3 mb-4">
+                    <!-- Invocación del ViewComponent que trae la lógica de notificaciones y solicitudes -->
+                    @await Component.InvokeAsync("Sidebar")
+                </div>
+
+                <!-- Columna Derecha: Contenido Dinámico de la Vista Actual -->
+                <div class="col-md-9">
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Referencias a Scripts Core -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Renderizado de sección para scripts específicos de cada vista -->
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

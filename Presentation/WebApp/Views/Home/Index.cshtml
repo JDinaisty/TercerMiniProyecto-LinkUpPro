@@ -1,0 +1,258 @@
+﻿@model IEnumerable<Application.ViewModels.PostViewModel>
+@using Domain.Enums
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@using Identity.Entities
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Inicio";
+    Layout = "_LayoutPrivate";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<!-- Contenedor para mostrar mensajes de error de contenido no disponible -->
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show fw-bold mb-4 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+
+        <!-- MODAL PARA CREAR / EDITAR PUBLICACIÓN -->
+        <div class="modal fade" id="createPostModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom">
+                        <!-- 1. Agregado ID a la etiqueta de título -->
+                        <h5 class="modal-title fw-bold" id="modalPostTitle">Crear Publicación</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <!-- 2. Agregado ID al formulario y cambiado el asp-action por defecto -->
+                    <form id="postForm" asp-controller="Home" asp-action="CreatePost" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <!-- 3. Campo oculto crítico para almacenar el ID cuando se edita -->
+                        <input type="hidden" id="editPostId" name="postId" value="" />
+
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <!-- Agregado ID al textarea -->
+                                <textarea id="postContent" name="Content" class="form-control border" rows="4" maxlength="1000" placeholder="¿Qué estás pensando?" required></textarea>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small">Tipo</label>
+                                    <select id="contentTypeSelect" name="Type" class="form-select" onchange="toggleMediaInputs()" required>
+                                        <!-- Se usan los valores exactos del Enum ContentType de tu backend -->
+                                        <option value="Img">Imagen</option>
+                                        <option value="YoutubeVideo">Video de YouTube</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small">Privacidad</label>
+                                    <!-- Agregado ID al select -->
+                                    <select id="postPrivacy" name="Privacy" class="form-select" required>
+                                        <option value="FriendsOnly" selected>Solo amigos</option>
+                                        <option value="OnlyMe">Solo yo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Inputs de Media Dinámicos -->
+                            <div id="imageInputGroup" class="mb-3">
+                                <label class="form-label fw-bold small">Imagen</label>
+                                <input type="file" id="imageInput" name="ImageFile" class="form-control" accept=".jpg,.jpeg,.png,.webp" required />
+                            </div>
+                            <div id="youtubeInputGroup" class="mb-3" style="display: none;">
+                                <label class="form-label fw-bold small">Enlace de YouTube</label>
+                                <input type="url" id="youtubeInput" name="YoutubeVideoUrl" class="form-control" placeholder="https://youtube.com..." />
+                            </div>
+                            <div class="form-check form-switch mt-2">
+                                <!-- Agregado ID al checkbox -->
+                                <input class="form-check-input" type="checkbox" id="allowComments" name="AllowComments" value="true" checked>
+                                <label class="form-check-label fw-bold small" for="allowComments">Permitir comentarios</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-top">
+                            <!-- 4. Agregado ID al botón de envío -->
+                            <button type="submit" id="btnSubmitPost" class="btn btn-primary rounded-pill w-100 fw-bold">Publicar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- SECCIÓN DE FILTROS REQUERIDA POR LA RÚBRICA -->
+        <form method="get" asp-action="Index" class="card shadow-sm border-0 rounded-3 mb-4 bg-light">
+            <div class="card-body">
+                <h6 class="fw-bold text-secondary mb-3"><i class="bi bi-funnel"></i> Buscar y Filtrar Publicaciones</h6>
+
+                @if (TempData["DateError"] != null)
+                {
+                    <div class="alert alert-danger py-2 small fw-bold">@TempData["DateError"]</div>
+                }
+
+                <div class="row g-2">
+                    <!-- Búsqueda por texto -->
+                    <div class="col-md-12">
+                        <input type="text" name="searchText" value="@Context.Request.Query["searchText"]" class="form-control form-control-sm" placeholder="Buscar por palabras en el contenido..." />
+                    </div>
+
+                    <!-- Filtro por Tipo de contenido -->
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted mb-1">Tipo de Contenido</label>
+                        <select name="contentType" class="form-select form-select-sm">
+                            <option value="">Todos</option>
+                            <option value="Img" selected="@(Context.Request.Query["contentType"] == "Img")">Imagen</option>
+                            <option value="YoutubeVideo" selected="@(Context.Request.Query["contentType"] == "YoutubeVideo")">Video de YouTube</option>
+                        </select>
+                    </div>
+
+                    <!-- Filtro por Estado de Edición -->
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted mb-1">Estado de edición</label>
+                        <select name="editState" class="form-select form-select-sm">
+                            <option value="">Todas</option>
+                            <option value="Edited" selected="@(Context.Request.Query["editState"] == "Edited")">Editadas</option>
+                            <option value="NotEdited" selected="@(Context.Request.Query["editState"] == "NotEdited")">No editadas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 mt-1">
+                    <!-- Fecha desde -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted mb-1">Fecha desde</label>
+                        <input type="date" name="dateFrom" value="@(Context.Request.Query["dateFrom"].ToString())" class="form-control form-control-sm" />
+                    </div>
+                    <!-- Fecha hasta -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted mb-1">Fecha hasta</label>
+                        <input type="date" name="dateTo" value="@(Context.Request.Query["dateTo"].ToString())" class="form-control form-control-sm" />
+                    </div>
+
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm fw-bold">Limpiar filtros</a>
+                    <button type="submit" class="btn btn-primary btn-sm fw-bold px-4">Buscar</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- LISTADO DE PUBLICACIONES -->
+        @if (Model != null && Model.Any())
+        {
+            foreach (var post in Model)
+            {
+                <partial name="Partials/_PostCard" model="post" />
+            }
+        }
+        else
+        {
+            <div class="text-center text-muted py-5 mt-4">
+                <i class="bi bi-card-heading" style="font-size: 3rem;"></i>
+                @if (Context.Request.Query.Count > 0)
+                {
+                    <h5 class="mt-3 fw-bold">No se encontraron publicaciones que coincidan con los criterios seleccionados.</h5>
+                }
+                else
+                {
+                    <h5 class="mt-3 fw-bold">Todavía no ha realizado ninguna publicación.</h5>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+
+    @section Scripts {
+        <script>
+            function toggleMediaInputs() {
+                const select = document.getElementById('contentTypeSelect');
+                if(!select) return;
+                const selectedValue = select.value; // Evaluamos por el valor del value directamente
+                const imgGroup = document.getElementById('imageInputGroup');
+                const ytGroup = document.getElementById('youtubeInputGroup');
+                const imgInput = document.getElementById('imageInput');
+                const ytInput = document.getElementById('youtubeInput');
+
+                if (selectedValue === 'Img') {
+                    imgGroup.style.display = 'block';
+                    ytGroup.style.display = 'none';
+                    imgInput.required = !document.getElementById('editPostId').value; // No es requerido si estamos editando
+                    ytInput.required = false;
+                    ytInput.value = '';
+                } else {
+                    imgGroup.style.display = 'none';
+                    ytGroup.style.display = 'block';
+                    ytInput.required = true;
+                    imgInput.required = false;
+                    imgInput.value = '';
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+                toggleMediaInputs();
+
+                const myModal = document.getElementById('createPostModal');
+
+                // Detectar cuándo se va a abrir el modal
+                myModal.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget; // Botón que activó el modal
+
+                    // Si el botón NO tiene la clase 'btn-editar-post', significa que es un POST NUEVO
+                    if (!button.classList.contains('btn-editar-post')) {
+                        // 🆕 Configuración para CREAR
+                        document.getElementById('modalPostTitle').innerText = "Crear Publicación";
+                        document.getElementById('btnSubmitPost').innerText = "Publicar";
+                        document.getElementById('postForm').action = "/Home/CreatePost";
+
+                        // Limpiar campos
+                        document.getElementById('editPostId').value = "";
+                        document.getElementById('postContent').value = "";
+                        document.getElementById('contentTypeSelect').value = "Img";
+                        document.getElementById('postPrivacy').value = "FriendsOnly";
+                        document.getElementById('allowComments').checked = true;
+                        document.getElementById('youtubeInput').value = "";
+                        document.getElementById('imageInput').value = "";
+
+                        toggleMediaInputs();
+                        return;
+                    }
+
+                    // ✏️ Configuración para EDITAR (Obtenemos los atributos data- del botón)
+                    const id = button.getAttribute('data-id');
+                    const content = button.getAttribute('data-content');
+                    const type = button.getAttribute('data-type');
+                    const mediaUrl = button.getAttribute('data-mediaurl');
+                    const privacy = button.getAttribute('data-privacy');
+                    const allowComments = button.getAttribute('data-allowcomments') === 'true';
+
+                    // Inyectar textos y acciones correspondientes
+                    document.getElementById('modalPostTitle').innerText = "Editar Publicación";
+                    document.getElementById('btnSubmitPost').innerText = "Guardar Cambios";
+                    document.getElementById('postForm').action = "/Home/UpdatePost"; // Cambia el destino al método Update
+
+                    // Asignar los valores a los inputs del modal
+                    document.getElementById('editPostId').value = id;
+                    document.getElementById('postContent').value = content;
+                    document.getElementById('contentTypeSelect').value = type;
+                    document.getElementById('postPrivacy').value = privacy;
+                    document.getElementById('allowComments').checked = allowComments;
+
+                    if (type === 'YoutubeVideo') {
+                        document.getElementById('youtubeInput').value = mediaUrl;
+                    }
+
+                    // Actualizar la interfaz de adjuntos
+                    toggleMediaInputs();
+                });
+            });
+        </script>
+    }

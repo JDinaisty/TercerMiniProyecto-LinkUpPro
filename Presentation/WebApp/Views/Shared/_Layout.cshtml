@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="h-100">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LinkUp Pro</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Estilos generales del sitio -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <!-- Renderizado de sección de estilos específicos de cada vista (Opcional) -->
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="d-flex flex-column h-100 bg-light">
+
+    <!-- Navbar Minimalista para pantallas públicas -->
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-transparent py-3">
+            <div class="container me-auto d-flex">
+                <!-- Logo clickeable que lleva al inicio -->
+                <a class="navbar-brand fw-bold text-primary fs-3" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-globe me-2"></i>LinkUp Pro
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <div class="container flex-shrink-0 mb-5">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Footer sutil fijado al fondo de la pantalla -->
+    <footer class="footer mt-auto py-3 bg-white border-top shadow-sm">
+        <div class="container text-center">
+            <span class="text-muted small fw-medium">
+                &copy; @DateTime.Now.Year - LinkUp Pro - Conectando amigos
+            </span>
+        </div>
+    </footer>
+
+    <!-- Scripts Base -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Renderizado de scripts específicos de la vista (Validaciones, JS de contraseñas, etc.) -->
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="../../Core/Application/Application.csproj" />
+    <Project Path="../../Core/Domain/Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="../../Infrastructure/Identity/Identity.csproj" Id="6b14e059-4931-414b-aed3-f60f7605615b" />
+    <Project Path="../../Infrastructure/Persistence/Persistence.csproj" />
+    <Project Path="../Shared/Shared.csproj" Id="1625d4c7-1dcc-433e-a571-cb6f0a454943" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="WebApp.csproj" />
+  </Folder>
+</Solution>

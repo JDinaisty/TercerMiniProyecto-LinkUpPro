@@ -1,0 +1,80 @@
+﻿@model Application.ViewModels.BattleshipVMs.BattleshipIndexVM
+@{
+    ViewData["Title"] = "Battleship";
+    Layout = "_LayoutBattleship";
+}
+
+<div class="row">
+    <!-- Partidas Activas -->
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header border-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-play-circle text-success"></i> Partidas Activas</h5>
+                <a asp-action="Create" class="btn btn-primary btn-sm fw-bold">Nueva Partida</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.ActiveMatches.Any())
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var match in Model.ActiveMatches)
+                        {
+                            <li class="list-group-item bg-dark text-light border-light d-flex justify-content-between align-items-center p-3">
+                                <div>
+                                    <h6 class="fw-bold mb-1">vs @match.OpponentName</h6>
+                                    <small class="text-muted">Iniciada: @match.StartedAt.ToString("d MMM") | Hrs: @match.DurationHours.ToString("0.0")</small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Play" asp-route-id="@match.Id" class="btn btn-success btn-sm"><i class="bi bi-crosshair"></i> Entrar</a>
+                                    <form asp-action="Surrender" method="post" onsubmit="return confirm('¿Seguro que deseas rendirte?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="matchId" value="@match.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-flag"></i> Rendirse</button>
+                                    </form>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted text-center p-4">No tienes partidas activas.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial y Estadísticas -->
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-light h-100">
+            <div class="card-header border-light">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history text-info"></i> Historial de Partidas</h5>
+            </div>
+            <div class="card-body p-3 border-bottom border-light d-flex justify-content-around text-center">
+                <div><h3 class="mb-0 text-white">@Model.TotalPlayed</h3><small class="text-muted">Jugadas</small></div>
+                <div><h3 class="mb-0 text-success">@Model.TotalWon</h3><small class="text-muted">Ganadas</small></div>
+                <div><h3 class="mb-0 text-danger">@Model.TotalLost</h3><small class="text-muted">Perdidas</small></div>
+            </div>
+            <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
+                @if (Model.HistoryMatches.Any())
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var match in Model.HistoryMatches)
+                        {
+                            <li class="list-group-item bg-dark text-light border-light d-flex justify-content-between align-items-center p-3">
+                                <div>
+                                    <h6 class="fw-bold mb-1">vs @match.OpponentName</h6>
+                                    <small class="text-muted">Ganador: <span class="@(match.Result == "Ganada" ? "text-success" : "text-danger")">@match.Winner</span></small>
+                                </div>
+                                <span class="badge @(match.Result == "Ganada" ? "bg-success" : "bg-danger")">@match.Result</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted text-center p-4">No hay partidas en el historial.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Acceso Denegado";
+}
+
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+
+<div class="auth-wrapper d-flex justify-content-center align-items-center py-5">
+    <div class="auth-card p-4 p-sm-5 text-center">
+
+        <!-- Icono de Seguridad -->
+        <div class="mb-4">
+            <i class="bi bi-shield-lock-fill text-danger" style="font-size: 5rem;"></i>
+        </div>
+
+        <h2 class="fw-bold text-dark mb-3">Acceso Denegado</h2>
+
+        <!-- Mensaje de error exigido en la rúbrica de Seguridad -->
+        <p class="text-muted mb-4 fs-5">
+            No posee permisos para acceder a esta sección.
+        </p>
+
+        <hr class="mb-4" />
+
+        <p class="small text-secondary mb-4">
+            Si crees que esto es un error, verifica que hayas iniciado sesión con la cuenta correcta o que tu enlace no haya expirado.
+        </p>
+
+        <div class="d-grid gap-2">
+            <!-- Si está logueado lo mandamos al Home, si no, al Login -->
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                    Ir al Inicio
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                    Iniciar sesión
+                </a>
+            }
+        </div>
+    </div>
+</div>

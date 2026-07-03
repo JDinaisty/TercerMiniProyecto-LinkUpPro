@@ -1,0 +1,86 @@
+﻿@using System.Security.Claims
+@model IEnumerable<Application.ViewModels.EligibleUserVM>
+@{
+    ViewData["Title"] = "Nueva Solicitud";
+    Layout = "_LayoutPrivate";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<!-- Contenedor para mostrar mensajes de error de contenido no disponible -->
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show fw-bold mb-4 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-0 py-3">
+        <h4 class="mb-0 fw-bold"><i class="bi bi-search text-primary me-2"></i> Buscar Usuarios</h4>
+    </div>
+
+    <div class="card-body p-4 border-top bg-light">
+        <!-- Buscador unificado hacia la misma acción Create -->
+        <form asp-action="Create" method="get" class="d-flex gap-2 mb-2">
+            <!-- Pasamos el currentUser como un campo oculto para que viaje junto con el formulario -->
+            <input type="hidden" name="currentUser" value="@currentUserId" />
+
+            <!-- El name="userName" coincidirá exactamente con el parámetro del controlador -->
+            <input type="text" name="userName" class="form-control" placeholder="Buscar por nombre de usuario..." required />
+
+            <button type="submit" class="btn btn-primary fw-bold px-4">Buscar</button>
+            <a asp-action="Create" asp-route-currentUser="@currentUserId" class="btn btn-light fw-bold border">Limpiar búsqueda</a>
+        </form>
+    </div>
+
+
+    <!-- Listado y Formulario de Envío -->
+    <form asp-action="SendRequest" method="post">
+        @Html.AntiForgeryToken()
+        <div class="card-body p-0">
+            <div class="list-group list-group-flush">
+                @{
+                        if (Model is not null && Model.Cast<object>().Any())
+                        {
+                            foreach(var user in Model)
+                            {
+                            <!-- Iterar usuarios elegibles -->
+                            <label class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3 cursor-pointer">
+                                <div class="d-flex align-items-center">
+                                    <img src="@user.ProfilePictureUrl" class="rounded-circle me-3 border" width="50" height="50" style="object-fit:cover;" />
+                                    <div>
+                                        <h6 class="fw-bold mb-0">@user.FullName</h6>
+                                        <span class="text-muted small">@@@user.UserName</span><br />
+                                        <span class="badge bg-secondary mt-1">@user.CommonFriendsCount amigos en común</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <!-- Requerimiento estricto: "Selección de un único usuario mediante radio button" -->
+                                    <input class="form-check-input fs-4" type="radio" name="ReceiverId" value="@user.UserId" required>
+                                </div>
+                            </label>
+                            <!-- Fin iteración -->
+                            }
+                        }
+                        else
+                        {
+                        <!-- Mensaje vacío -->
+                        <div class="p-5 text-center text-muted">No se encontraron usuarios disponibles.</div>
+                        }
+                    }
+            </div>
+        </div>
+
+        <div class="card-footer bg-white py-3 d-flex justify-content-between align-items-center">
+            <a asp-action="Index" asp-route-currentUser="@currentUserId"  class="btn btn-light fw-bold">
+            Volver atrás
+            
+            </a>
+            <input type="hidden" name="currentUser" value="@currentUserId" />
+            <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4 shadow-sm">
+                <i class="bi bi-send-fill me-1"></i> Enviar solicitud
+            </button>
+        </div>
+    </form>
+</div>

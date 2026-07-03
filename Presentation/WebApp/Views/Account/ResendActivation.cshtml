@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Reenviar Activación";
+}
+
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+
+<div class="auth-wrapper d-flex justify-content-center align-items-center py-5">
+    <div class="auth-card p-4 p-sm-5">
+
+        <div class="text-center mb-4">
+            <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+                <i class="bi bi-envelope-paper text-success fs-2"></i>
+            </div>
+            <h3 class="fw-bold text-dark mb-1">Reenviar Activación</h3>
+            <p class="text-muted small">¿No recibiste el correo o el enlace venció? Ingresa tu nombre de usuario para solicitar uno nuevo.</p>
+        </div>
+
+        <form asp-controller="Account" asp-action="ResendActivation" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger text-center fw-bold small" role="alert" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+            <!-- Campo Nombre de Usuario -->
+            <div class="form-floating mb-4">
+                <input name="UserName" id="UserName" class="form-control" required autocomplete="username" />
+                <label for="UserName">Nombre de usuario</label>
+                <span class="text-danger small" data-valmsg-for="UserName" data-valmsg-replace="true"></span>
+            </div>
+
+            <!-- Botones de Acción exigidos por la rúbrica -->
+            <div class="d-flex gap-2">
+                <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-lg rounded-pill fw-bold w-50">
+                    Volver atrás
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold w-50">
+                    Reenviar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

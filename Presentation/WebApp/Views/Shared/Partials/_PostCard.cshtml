@@ -1,0 +1,379 @@
+﻿@model Application.ViewModels.PostViewModel
+@using Domain.Enums
+
+<style>
+    /* Estilo para el botón de ver comentarios */
+    .btn-ver-comentarios {
+        color: #0d6efd;
+        background-color: transparent;
+        border: 1px solid transparent;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .btn-ver-comentarios:hover {
+            border: 1px solid #0d6efd;
+            color: #0b5ed7;
+        }
+
+    .comments-scroll-container {
+        max-height: 380px;
+        overflow-y: auto;
+        padding-right: 10px;
+    }
+    /* Estilo para las respuestas anidadas (efecto cascada) */
+    .nested-replies {
+        margin-left: 2.5rem;
+        padding-left: 1rem;
+        border-left: 2px solid #dee2e6;
+        margin-top: 0.5rem;
+    }
+    @@media (max-width: 576px) {
+        .nested-replies {
+            margin-left: 1rem;
+        }
+    }
+</style>
+
+<div class="card shadow-sm mb-4 border-0 rounded-3">
+    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center pt-3 pb-0">
+        <div class="d-flex align-items-center">
+            <a asp-controller="Profile" asp-action="Friend" asp-route-username="@Model.AuthorUsername">
+                @if (!string.IsNullOrEmpty(Model.AuthorProfilePicture))
+                {
+                    <img src="@Model.AuthorProfilePicture" alt="@Model.AuthorName" class="rounded-circle me-2 border" width="40" height="40" style="object-fit: cover;" />
+                }
+                else
+                {
+                    <img src="~/images/default-avatar.png" alt="Profile" class="rounded-circle me-2 border" width="40" height="40" style="object-fit: cover;" />
+                }
+            </a>
+            <div>
+                <h6 class="mb-0 fw-bold">
+                    <a asp-controller="Profile" asp-action="Friend" asp-route-username="@Model.AuthorUsername" class="text-dark text-decoration-none">
+                        @Model.AuthorName
+                    </a>
+                </h6>
+                <small class="text-muted">
+                    @Model.DisplayDate
+                    @if (Model.Privacy == PrivacyLevel.FriendsOnly)
+                    {
+                        <i class="bi bi-people-fill ms-1" title="Solo amigos"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-lock-fill ms-1" title="Solo yo"></i>
+                    }
+                    @if (Model.IsEdited)
+                    {
+                        <span class="ms-1 fst-italic">(Editada)</span>
+                    }
+                </small>
+            </div>
+        </div>
+
+        @if (Model.CurrentUserId == Model.AuthorId.ToString())
+        {
+            <div class="dropdown">
+                <button class="btn btn-sm btn-light rounded-circle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <button type="button" class="dropdown-item btn-editar-post" data-bs-toggle="modal" data-bs-target="#createPostModal"
+                                data-id="@Model.Id" data-content="@Model.Content" data-type="@(Model.IsVideoPost ? "YoutubeVideo" : "Img")"
+                                data-mediaurl="@Model.MediaUrl" data-privacy="@Model.Privacy" data-allowcomments="@Model.AllowComments.ToString().ToLower()">
+                            Editar
+                        </button>
+                    </li>
+                    <li>
+                        <form asp-controller="Home" asp-action="DeletePost" method="post" onsubmit="return confirm('¿Está seguro que desea eliminar esta publicación?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="postId" value="@Model.Id" />
+                            <button type="submit" class="dropdown-item text-danger">Eliminar</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        }
+    </div>
+
+    <div class="card-body">
+        <p class="card-text">@Model.Content</p>
+        @if (!string.IsNullOrEmpty(Model.MediaUrl))
+        {
+            <div class="post-media mt-3 text-center bg-light rounded overflow-hidden">
+                @if (Model.IsVideoPost)
+                {
+                    <div class="ratio ratio-16x9">
+                        <iframe src="@Model.MediaUrl" title="YouTube video" allowfullscreen></iframe>
+                    </div>
+                }
+                else
+                {
+                    <img src="@Model.MediaUrl" class="img-fluid rounded" alt="Post Image" style="max-height: 400px; object-fit: contain;" />
+                }
+            </div>
+        }
+    </div>
+
+    <div class="card-footer bg-white border-top">
+        <div class="d-flex justify-content-between align-items-center mb-2 position-relative">
+            <div class="d-flex gap-3 align-items-center">
+                <form asp-controller="Home" asp-action="ToggleReaction" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="postId" value="@Model.Id" />
+                    <input type="hidden" name="reactionType" value="@ReactionType.Like" />
+                    <button type="submit" class="btn btn-sm shadow-none p-0 @(Model.IsLikedByUser ? "text-primary" : "text-muted")" title="Me gusta">
+                        <i class="bi @(Model.IsLikedByUser ? "bi-hand-thumbs-up-fill" : "bi-hand-thumbs-up") fs-5"></i>
+                        <span class="ms-1 fw-bold">@Model.LikeCount</span>
+                    </button>
+                </form>
+                <form asp-controller="Home" asp-action="ToggleReaction" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="postId" value="@Model.Id" />
+                    <input type="hidden" name="reactionType" value="@ReactionType.Dislike" />
+                    <button type="submit" class="btn btn-sm shadow-none p-0 @(Model.IsDislikedByUser ? "text-danger" : "text-muted")" title="No me gusta">
+                        <i class="bi @(Model.IsDislikedByUser ? "bi-hand-thumbs-down-fill" : "bi-hand-thumbs-down") fs-5"></i>
+                        <span class="ms-1 fw-bold">@Model.DislikeCount</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="position-absolute top-50 start-50 translate-middle">
+                <button class="btn btn-ver-comentarios rounded-pill px-3 py-1 fw-bold small" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#comments-collapse-@Model.Id" aria-expanded="false" aria-controls="comments-collapse-@Model.Id">
+                    Ver comentarios (@Model.CommentCount)
+                </button>
+            </div>
+            <div></div>
+        </div>
+
+        <div class="collapse" id="comments-collapse-@Model.Id">
+            <hr class="my-3" />
+            <div class="comments-section">
+                <div class="comments-scroll-container">
+                    @if (Model.RecentComments != null && Model.RecentComments.Any())
+                    {
+                        <div class="mb-3">
+                            @foreach (var comment in Model.RecentComments)
+                            {
+                                <div class="comment-item mb-3">
+                                    <div class="d-flex align-items-start">
+                                        <img src="@(string.IsNullOrEmpty(comment.AuthorProfilePicture) ? "/images/default-avatar.png" : comment.AuthorProfilePicture)"
+                                             class="rounded-circle me-2 border" width="32" height="32" style="object-fit:cover;" />
+                                        <div class="w-100">
+                                            <div class="bg-light p-2 rounded">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <div>
+                                                        <span class="fw-bold small">@comment.AuthorName</span>
+                                                        <small class="text-muted ms-1">&#64;@comment.AuthorUsername</small>
+                                                    </div>
+                                                    <small class="text-muted" style="font-size: 0.75rem;">
+                                                        @comment.TimeAgo
+                                                        @if (comment.IsEdited)
+                                                        {
+                                                            <span class="fst-italic">(Editado)</span>
+                                                        }
+                                                    </small>
+                                                </div>
+                                                <p class="mb-0 small text-break">@comment.Content</p>
+                                            </div>
+
+                                            <div class="d-flex gap-3 mt-1 ms-2 small">
+                                                @if (Model.AllowComments)
+                                                {
+                                                    <a href="javascript:void(0);" class="text-muted text-decoration-none fw-bold"
+                                                       onclick="document.getElementById('reply-form-@comment.Id').classList.toggle('d-none')">Responder</a>
+                                                }
+
+                                                @if (comment.Replies != null && comment.Replies.Any())
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 text-primary fw-bold toggle-replies-btn"
+                                                            data-target="replies-container-@comment.Id">
+                                                        <i class="bi bi-chevron-down toggle-icon"></i> <span class="toggle-text">Ver @comment.Replies.Count() respuestas</span>
+                                                    </button>
+                                                }
+
+                                                @if (Model.CurrentUserId == comment.UserId.ToString())
+                                                {
+                                                    <a href="@Url.Action("EditComment", "Home", new { id = comment.Id })" class="text-muted text-decoration-none">Editar</a>
+                                                    <form asp-controller="Home" asp-action="DeleteComment" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar comentario?');">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="commentId" value="@comment.Id" />
+                                                        <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0 m-0 shadow-none border-0 align-baseline">Eliminar</button>
+                                                    </form>
+                                                }
+                                            </div>
+
+                                            @if (Model.AllowComments)
+                                            {
+                                                <form id="reply-form-@comment.Id" asp-controller="Home" asp-action="AddComment" method="post" class="d-none mt-2 d-flex">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="postId" value="@Model.Id" />
+                                                    <input type="hidden" name="parentCommentId" value="@comment.Id" />
+                                                    <input type="text" name="content" class="form-control form-control-sm rounded-pill me-2" placeholder="Escribe una respuesta..." required maxlength="500">
+                                                    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3"><i class="bi bi-send"></i></button>
+                                                </form>
+                                            }
+
+                                            @if (comment.Replies != null && comment.Replies.Any())
+                                            {
+                                                <div id="replies-container-@comment.Id" class="nested-replies d-none">
+                                                    @foreach (var reply in comment.Replies)
+                                                    {
+                                                        <div class="comment-item mb-2">
+                                                            <div class="d-flex align-items-start">
+                                                                <img src="@(string.IsNullOrEmpty(reply.AuthorProfilePicture) ? "/images/default-avatar.png" : reply.AuthorProfilePicture)"
+                                                                     class="rounded-circle me-2 border" width="28" height="28" style="object-fit:cover;" />
+                                                                <div class="w-100">
+                                                                    <div class="bg-light p-2 rounded">
+                                                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                                                            <div>
+                                                                                <span class="fw-bold small">@reply.AuthorName</span>
+                                                                                <small class="text-muted ms-1">&#64;@reply.AuthorUsername</small>
+                                                                            </div>
+                                                                            <small class="text-muted" style="font-size: 0.75rem;">
+                                                                                @reply.TimeAgo
+                                                                                @if (reply.IsEdited)
+                                                                                {
+                                                                                    <span class="fst-italic">(Editado)</span>
+                                                                                }
+                                                                            </small>
+                                                                        </div>
+                                                                        <p class="mb-0 small text-break">@reply.Content</p>
+                                                                    </div>
+
+                                                                    <div class="d-flex gap-3 mt-1 ms-2 small">
+                                                                        @if (Model.AllowComments)
+                                                                        {
+                                                                            <a href="javascript:void(0);" class="text-muted text-decoration-none fw-bold"
+                                                                               onclick="document.getElementById('reply-form-@reply.Id').classList.toggle('d-none')">Responder</a>
+                                                                        }
+
+                                                                        @if (reply.Replies != null && reply.Replies.Any())
+                                                                        {
+                                                                            <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 text-primary fw-bold toggle-replies-btn"
+                                                                                    data-target="replies-container-@reply.Id">
+                                                                                <i class="bi bi-chevron-down toggle-icon"></i> <span class="toggle-text">Ver @reply.Replies.Count() respuestas</span>
+                                                                            </button>
+                                                                        }
+
+                                                                        @if (Model.CurrentUserId == reply.UserId.ToString())
+                                                                        {
+                                                                            <a href="@Url.Action("EditComment", "Home", new { id = reply.Id })" class="text-muted text-decoration-none">Editar</a>
+                                                                            <form asp-controller="Home" asp-action="DeleteComment" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar respuesta?');">
+                                                                                @Html.AntiForgeryToken()
+                                                                                <input type="hidden" name="commentId" value="@reply.Id" />
+                                                                                <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0 m-0 shadow-none border-0 align-baseline">Eliminar</button>
+                                                                            </form>
+                                                                        }
+                                                                    </div>
+
+                                                                    @if (Model.AllowComments)
+                                                                    {
+                                                                        <form id="reply-form-@reply.Id" asp-controller="Home" asp-action="AddComment" method="post" class="d-none mt-2 d-flex">
+                                                                            @Html.AntiForgeryToken()
+                                                                            <input type="hidden" name="postId" value="@Model.Id" />
+                                                                            <input type="hidden" name="parentCommentId" value="@reply.Id" />
+                                                                            <input type="text" name="content" class="form-control form-control-sm rounded-pill me-2" placeholder="Responder a @reply.AuthorName..." required maxlength="500">
+                                                                            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3"><i class="bi bi-send"></i></button>
+                                                                        </form>
+                                                                    }
+
+                                                                    @if (reply.Replies != null && reply.Replies.Any())
+                                                                    {
+                                                                        <div id="replies-container-@reply.Id" class="nested-replies d-none">
+                                                                            @foreach (var subReply in reply.Replies)
+                                                                            {
+                                                                                <div class="comment-item mb-2">
+                                                                                    <div class="d-flex align-items-start">
+                                                                                        <img src="@(string.IsNullOrEmpty(subReply.AuthorProfilePicture) ? "/images/default-avatar.png" : subReply.AuthorProfilePicture)"
+                                                                                             class="rounded-circle me-2 border" width="24" height="24" style="object-fit:cover;" />
+                                                                                        <div class="w-100">
+                                                                                            <div class="bg-light p-2 rounded">
+                                                                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                                                                    <div>
+                                                                                                        <span class="fw-bold small">@subReply.AuthorName</span>
+                                                                                                        <small class="text-muted ms-1">&#64;@subReply.AuthorUsername</small>
+                                                                                                    </div>
+                                                                                                    <small class="text-muted" style="font-size: 0.75rem;">
+                                                                                                        @subReply.TimeAgo
+                                                                                                    </small>
+                                                                                                </div>
+                                                                                                <p class="mb-0 small text-break">@subReply.Content</p>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            }
+                                                                        </div>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (Model.AllowComments)
+                {
+                    <form asp-controller="Home" asp-action="AddComment" method="post" class="d-flex mt-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="postId" value="@Model.Id" />
+                        <input type="text" name="content" class="form-control rounded-pill me-2" placeholder="Escribe un comentario..." required maxlength="500">
+                        <button type="submit" class="btn btn-primary rounded-pill px-3"><i class="bi bi-send"></i></button>
+                    </form>
+                }
+                else
+                {
+                    <div class="text-center text-muted small py-2 bg-light rounded mt-3">
+                        Los comentarios están desactivados para esta publicación.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    if (!window.nestedRepliesScriptLoaded) {
+        window.nestedRepliesScriptLoaded = true;
+        document.addEventListener('click', function(e) {
+            const toggleBtn = e.target.closest('.toggle-replies-btn');
+            if (toggleBtn) {
+                e.preventDefault();
+                const targetId = toggleBtn.getAttribute('data-target');
+                const repliesContainer = document.getElementById(targetId);
+
+                if (repliesContainer) {
+                    const isHidden = repliesContainer.classList.contains('d-none');
+                    const textSpan = toggleBtn.querySelector('.toggle-text');
+                    const icon = toggleBtn.querySelector('.toggle-icon');
+
+                    if (isHidden) {
+                        repliesContainer.classList.remove('d-none');
+                        if(textSpan) textSpan.innerText = textSpan.innerText.replace("Ver", "Ocultar");
+                        if(icon) {
+                            icon.classList.remove('bi-chevron-down');
+                            icon.classList.add('bi-chevron-up');
+                        }
+                    } else {
+                        repliesContainer.classList.add('d-none');
+                        if(textSpan) textSpan.innerText = textSpan.innerText.replace("Ocultar", "Ver");
+                        if(icon) {
+                            icon.classList.remove('bi-chevron-up');
+                            icon.classList.add('bi-chevron-down');
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>

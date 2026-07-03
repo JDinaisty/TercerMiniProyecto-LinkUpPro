@@ -1,0 +1,118 @@
+﻿@model Application.ViewModels.LoginVM
+
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    // Utilizamos el Layout público sin sidebar, tal como definiste en tu plan
+}
+
+@section Styles {
+    <!-- Referencia al CSS de autenticación generado -->
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+
+<div class="auth-wrapper d-flex justify-content-center align-items-center py-5">
+    <div class="auth-card p-4 p-sm-5">
+
+        <!-- Encabezado / Logo -->
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-primary mb-1">
+                @ViewData["Title"]
+            </h2>
+            <p class="text-muted small">Ingresa tus credenciales para continuar</p>
+        </div>
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            <!-- Protección CSRF obligatoria exigida por la rúbrica -->
+            @Html.AntiForgeryToken()
+
+            <!-- Aquí se mostrarán los mensajes genéricos de error (ej. credenciales inválidas o cuenta bloqueada) -->
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger text-center fw-bold small" role="alert" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+            <!-- 1. CAMPO NOMBRE DE USUARIO (Reemplaza tu input viejo por este) -->
+            <div class="form-floating mb-3">
+                <!-- El asp-for se encarga de poner el id y name correctos basados en LoginVM -->
+                <input asp-for="Username" class="form-control" required autocomplete="username" />
+                <label asp-for="Username">Nombre de usuario</label>
+                <span asp-validation-for="Username" class="text-danger small"></span>
+            </div>
+
+            <!-- 2. CAMPO CONTRASEÑA (Reemplaza tu input de contraseña por este) -->
+            <div class="input-group mb-3">
+                <div class="form-floating">
+                    <input asp-for="Password" type="password" id="passwordInput" class="form-control" required autocomplete="current-password" />
+                    <label asp-for="Password">Contraseña</label>
+                </div>
+                <button class="btn btn-toggle-password" type="button" id="togglePasswordBtn" title="Mostrar/Ocultar contraseña">
+                    <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                </button>
+            </div>
+            <span asp-validation-for="Password" class="text-danger small d-block mb-3"></span>
+
+            <!-- 3. MANTENER SESIÓN (Reemplaza tu checkbox por este) -->
+            <div class="form-check mb-4">
+                <!-- Usamos el nombre exacto de tu propiedad: keepSecionActive -->
+                <input asp-for="keepSecionActive" type="checkbox" id="keepSessionCheck" class="form-check-input" value="true" />
+                <label class="form-check-label text-dark fw-medium small" for="keepSessionCheck">
+                    Mantener sesión iniciada
+                </label>
+                <div class="form-text text-muted mt-1" style="font-size: 0.75rem;">
+                    <i class="bi bi-info-circle me-1"></i>Seleccione esta opción únicamente si está utilizando un dispositivo personal.
+                </div>
+            </div>
+
+
+            <!-- Botón Submit -->
+            <div class="d-grid mb-4">
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold fs-6">
+                    Iniciar sesión
+                </button>
+            </div>
+
+            <!-- Enlaces adicionales exigidos por la rúbrica -->
+            <div class="d-flex flex-column align-items-center gap-2 mt-2">
+                <a asp-controller="Account" asp-action="Register" class="auth-link text-primary fw-bold">
+                    ¿No tienes cuenta? Registrarse
+                </a>
+                <a asp-controller="Account" asp-action="ForgotPassword" class="auth-link text-muted">
+                    Restablecer contraseña
+                </a>
+                <a asp-controller="Account" asp-action="ResendActivation" class="auth-link text-muted">
+                    Reenviar correo de activación
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Validaciones del lado del cliente (jQuery Unobtrusive, compatible con FluentValidation si lo configuraste) -->
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Funcionalidad de Mostrar/Ocultar Contraseña (Vanilla JS)
+        document.addEventListener('DOMContentLoaded', function () {
+            const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+            const passwordInput = document.getElementById('passwordInput');
+            const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+
+            if (togglePasswordBtn && passwordInput) {
+                togglePasswordBtn.addEventListener('click', function () {
+                    // Verificar el tipo actual y alternarlo
+                    const isPassword = passwordInput.getAttribute('type') === 'password';
+                    passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+
+                    // Cambiar el icono de Bootstrap
+                    if (isPassword) {
+                        togglePasswordIcon.classList.remove('bi-eye');
+                        togglePasswordIcon.classList.add('bi-eye-slash');
+                    } else {
+                        togglePasswordIcon.classList.remove('bi-eye-slash');
+                        togglePasswordIcon.classList.add('bi-eye');
+                    }
+                });
+            }
+        });
+    </script>
+}

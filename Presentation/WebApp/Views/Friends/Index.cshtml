@@ -1,0 +1,180 @@
+﻿@using System.Security.Claims
+@model Application.ViewModels.FriendsIndexVM
+@{
+    ViewData["Title"] = "Amigos";
+    Layout = "_LayoutPrivate";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show fw-bold mb-4 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Resumen -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-primary text-white">
+            <div class="card-body d-flex align-items-center">
+                <i class="bi bi-people-fill fs-1 me-3 text-white-50"></i>
+                <div>
+                    <h5 class="card-title mb-0 fw-bold">Total de amigos</h5>
+                    <h2 class="mb-0">@Model.TotalFriendsCount</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mt-3 mt-md-0">
+        <div class="card shadow-sm border-0 bg-success text-white">
+            <div class="card-body d-flex align-items-center">
+                <i class="bi bi-file-earmark-post fs-1 me-3 text-white-50"></i>
+                <div>
+                    <h5 class="card-title mb-0 fw-bold">Publicaciones de amigos</h5>
+                    <h2 class="mb-0">@Model.AvailablePostsCount</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-tabs fw-bold mb-4" id="friendsTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(Model.ActiveTab == "posts" ? "active" : "") text-primary"
+                id="posts-tab" data-bs-toggle="tab" data-bs-target="#posts" type="button" role="tab">
+            <i class="bi bi-images me-1"></i> Publicaciones
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(Model.ActiveTab == "list" ? "active" : "") text-primary"
+                id="list-tab" data-bs-toggle="tab" data-bs-target="#list" type="button" role="tab">
+            <i class="bi bi-person-lines-fill me-1"></i> Lista de Amigos
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="friendsTabsContent">
+
+    <!-- TAB 1: PUBLICACIONES -->
+    <div class="tab-pane fade @(Model.ActiveTab == "posts" ? "show active" : "")" id="posts" role="tabpanel">
+        <div class="card shadow-sm border-0 mb-4 bg-light">
+            <div class="card-body">
+                <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                    <input type="hidden" name="activeTab" value="posts" />
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold text-muted">Buscar en contenido</label>
+                        <input type="text" name="SearchText" value="@Model.SearchText" class="form-control form-control-sm" placeholder="Ej. Vacaciones..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted">Amigo específico</label>
+                        <select name="friendId" class="form-select form-select-sm">
+                            <option value="">Todos los amigos</option>
+                            @foreach (var friend in Model.ActiveFriendsDropdown)
+                            {
+                                <!-- CORREGIDO: Se evalúa 'friendId' con la nomenclatura exacta del ViewModel -->
+                                if (Model.FriendId == friend.FriendId)
+                                {
+                                    <option value="@friend.FriendId" selected>@friend.FullName</option>
+                                }
+                                else
+                                {
+                                    <option value="@friend.FriendId">@friend.FullName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex justify-content-end gap-2">
+                        <a asp-action="Index" asp-route-activeTab="posts" class="btn btn-outline-secondary btn-sm fw-bold w-100">Limpiar</a>
+                        <button type="submit" class="btn btn-primary btn-sm fw-bold w-100">Buscar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                @if (Model.FriendsPosts != null && Model.FriendsPosts.Any())
+                {
+                    foreach (var post in Model.FriendsPosts)
+                    {
+                        <partial name="Partials/_PostCard" model="post" />
+                    }
+                }
+                else
+                {
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="mt-2">No se encontraron publicaciones de tus amigos.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: LISTA DE AMIGOS -->
+    <div class="tab-pane fade @(Model.ActiveTab == "list" ? "show active" : "")" id="list" role="tabpanel">
+        <form asp-action="Index" method="get" class="d-flex gap-2 mb-4">
+            <input type="hidden" name="activeTab" value="list" />
+            <input type="text" name="FriendSearch" value="@Model.FriendSearch" class="form-control" placeholder="Buscar amigo..." />
+            <button type="submit" class="btn btn-primary fw-bold">Buscar</button>
+            <a asp-action="Index" asp-route-activeTab="list" class="btn btn-light fw-bold">Limpiar</a>
+        </form>
+
+        <div class="row">
+            @if (Model.FriendsList != null && Model.FriendsList.Any())
+            {
+                foreach (var friend in Model.FriendsList)
+                {
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body text-center d-flex flex-column justify-content-between">
+                                <div>
+                                    <img src="@(string.IsNullOrEmpty(friend.ProfilePictureUrl) ? "/images/default-profile.png" : friend.ProfilePictureUrl)"
+                                         class="rounded-circle mb-3 shadow-sm border" width="80" height="80" style="object-fit: cover;" />
+
+                                    <h5 class="card-title fw-bold mb-0">@friend.FullName</h5>
+                                    <p class="text-muted small mb-1">@@@friend.UserName</p>
+
+                                    <!-- Requerimiento Onion: Muestra dinámicamente los amigos en común calculated en el servicio -->
+                                    <p class="text-secondary small fw-bold mb-3" style="font-size: 0.75rem;">
+                                        <i class="bi bi-people me-1"></i> @friend.CommonFriendsCount amigos en común
+                                    </p>
+                                </div>
+
+                                <div class="d-flex flex-column gap-2 w-100 mt-2">
+                                    <!-- VER PERFIL (CORREGIDO: quitada comilla/punto y coma huérfano del HTML) -->
+                                    <form asp-controller="Profile" asp-action="Friend" method="get">
+                                        <!-- CORREGIDO: Se envía 'userId' mapeado desde el FriendId del bucle -->
+                                        <input type="hidden" name="userId" value="@friend.FriendId" />
+                                        <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill fw-bold w-100">
+                                            Ver Perfil
+                                        </button>
+                                    </form>
+
+                                    <!-- ELIMINAR AMIGO -->
+                                    <form asp-controller="Friends" asp-action="DeleteFriend" method="post" onsubmit="return confirm('¿Está seguro que desea eliminar a @friend.FullName de su lista de amigos?');">
+                                        @Html.AntiForgeryToken()
+                                        <!-- CORREGIDO: El name coincide exactamente con el 'string friendId' del controlador POST -->
+                                        <input type="hidden" name="friendId" value="@friend.FriendId" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill fw-bold w-100">
+                                            Eliminar amigo
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center text-muted py-5">
+                    <i class="bi bi-person-x fs-2"></i>
+                    <p class="mt-2">No tienes amigos activos o ninguno coincide con los criterios de búsqueda.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
