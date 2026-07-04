@@ -1,9 +1,5 @@
 ﻿using Application.DTOs;
 using Domain.Enums;
-using Shared.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace Application.Interfaces.Services
 {

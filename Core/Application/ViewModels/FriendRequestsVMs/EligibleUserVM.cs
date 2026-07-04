@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Application.ViewModels
+﻿namespace Application.ViewModels
 {
     /// <summary>
     /// ViewModel para los usuarios que aparecen en la búsqueda al crear una nueva solicitud.

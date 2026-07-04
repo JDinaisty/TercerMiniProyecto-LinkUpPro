@@ -1,8 +1,7 @@
-﻿using Shared.DTOs;
+﻿using Application.DTOs;
 using Application.Interfaces.Services;
 using Domain.ValueObjects;
 using MailKit.Net.Smtp;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
@@ -58,6 +57,8 @@ namespace Shared.ExternalServices
             }
         }
 
+
+        //Diseña base de los link, lo ideal seria solo en boron pero solo por las dudas manda el link tambien
         public string HtmlBodyCreateDefault(string userName, string confirmationLink)
         {
 

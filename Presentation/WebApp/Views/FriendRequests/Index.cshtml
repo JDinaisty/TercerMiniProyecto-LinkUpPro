@@ -43,9 +43,9 @@
 
 <div class="tab-content">
 
-    <!-- ========================================== -->
+
     <!-- TAB 1: SOLICITUDES RECIBIDAS (PENDIENTES) -->
-    <!-- ========================================== -->
+
     <div class="tab-pane fade show active" id="received" role="tabpanel">
         <div class="row">
             @if (Model.ReceivedRequests is not null && Model.ReceivedRequests.Any())
@@ -95,9 +95,9 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
+
     <!-- TAB 2: SOLICITUDES ENVIADAS -->
-    <!-- ========================================== -->
+
     <div class="tab-pane fade" id="sent" role="tabpanel">
         <div class="list-group shadow-sm">
             @if (Model.SentRequests is not null && Model.SentRequests.Any())

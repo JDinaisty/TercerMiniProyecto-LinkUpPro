@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace Application.ViewModels
+﻿namespace Application.ViewModels
 {
     public class CommentViewModel
     {
@@ -10,6 +7,8 @@ namespace Application.ViewModels
         public DateTime CreatedAt { get; set; }
         public string TimeAgo { get; set; }
         public bool IsEdited { get; set; }
+
+        public bool isDelete { get; set; }
 
         public Guid UserId { get; set; }
         public string AuthorName { get; set; } = string.Empty;

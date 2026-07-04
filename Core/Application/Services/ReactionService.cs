@@ -1,12 +1,8 @@
-﻿using Application.Interfaces.Repositories;
+﻿using Application.DTOs;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
-using Identity.Interfaces;
-using Shared.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace Application.Services
 {
@@ -49,7 +45,7 @@ namespace Application.Services
                     PostId = postId,
                     UserId = Guid.Parse(userId),
                     Type = reactionType,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.Now
                 });
 
                 return true;

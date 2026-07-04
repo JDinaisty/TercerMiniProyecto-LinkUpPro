@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Shared.DTOs
+﻿namespace Application.DTOs
 {
     public class MatchItemDto
     {

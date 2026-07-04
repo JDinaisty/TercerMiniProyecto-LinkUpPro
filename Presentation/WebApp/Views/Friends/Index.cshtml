@@ -73,7 +73,7 @@
                             <option value="">Todos los amigos</option>
                             @foreach (var friend in Model.ActiveFriendsDropdown)
                             {
-                                <!-- CORREGIDO: Se evalúa 'friendId' con la nomenclatura exacta del ViewModel -->
+
                                 if (Model.FriendId == friend.FriendId)
                                 {
                                     <option value="@friend.FriendId" selected>@friend.FullName</option>
@@ -137,16 +137,13 @@
                                     <h5 class="card-title fw-bold mb-0">@friend.FullName</h5>
                                     <p class="text-muted small mb-1">@@@friend.UserName</p>
 
-                                    <!-- Requerimiento Onion: Muestra dinámicamente los amigos en común calculated en el servicio -->
                                     <p class="text-secondary small fw-bold mb-3" style="font-size: 0.75rem;">
                                         <i class="bi bi-people me-1"></i> @friend.CommonFriendsCount amigos en común
                                     </p>
                                 </div>
 
                                 <div class="d-flex flex-column gap-2 w-100 mt-2">
-                                    <!-- VER PERFIL (CORREGIDO: quitada comilla/punto y coma huérfano del HTML) -->
                                     <form asp-controller="Profile" asp-action="Friend" method="get">
-                                        <!-- CORREGIDO: Se envía 'userId' mapeado desde el FriendId del bucle -->
                                         <input type="hidden" name="userId" value="@friend.FriendId" />
                                         <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill fw-bold w-100">
                                             Ver Perfil
@@ -156,7 +153,6 @@
                                     <!-- ELIMINAR AMIGO -->
                                     <form asp-controller="Friends" asp-action="DeleteFriend" method="post" onsubmit="return confirm('¿Está seguro que desea eliminar a @friend.FullName de su lista de amigos?');">
                                         @Html.AntiForgeryToken()
-                                        <!-- CORREGIDO: El name coincide exactamente con el 'string friendId' del controlador POST -->
                                         <input type="hidden" name="friendId" value="@friend.FriendId" />
                                         <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill fw-bold w-100">
                                             Eliminar amigo

@@ -1,6 +1,5 @@
 ﻿using Application.DTOs.User;
-using Shared.DTOs;
-using Shared.DTOs.User;
+using Application.DTOs;
 
 namespace Identity.Interfaces
 {

@@ -1,12 +1,11 @@
-﻿using Shared.DTOs.User;
-using Application.Interfaces.Services;
-using Application.Mappings;
+﻿using Application.Interfaces.Services;
 using Application.ViewModels;
-using AutoMapper; // Descomenta donde tengas tus ViewModels (LoginVM, RegisterVM, etc.)
+using AutoMapper;
 using Identity.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Application.ViewModels.AuthVMs;
+using Application.DTOs.User;
 
 namespace WebApp.Controllers
 {
@@ -17,7 +16,6 @@ namespace WebApp.Controllers
     [Authorize]
     public class AccountController : Controller
     {
-        // Se inyecta la interfaz del servicio, NO el UserManager directamente (Regla de Arquitectura Onion)
         private readonly IAccountServiceForWebApp _accountService;
         private readonly IAlmacenamientoService _almacenamientoService;
         private readonly IMapper _mapper;
@@ -212,7 +210,6 @@ namespace WebApp.Controllers
 
             var response = await _accountService.ForgotPasswordAsync(dto);
 
-            // Mensaje de seguridad exigido (No revelar si existe)
             ViewBag.Message = "Si el nombre de usuario corresponde a una cuenta registrada, recibirá un enlace para restablecer su contraseña.";
             return View("MessageTemplate");
         }
@@ -227,7 +224,6 @@ namespace WebApp.Controllers
                 return View("MessageTemplate");
             }
 
-            // Retorna la vista que seleccionaste en el Canvas, el UserId y Token van en los campos ocultos (QueryString)
             return View();
         }
 

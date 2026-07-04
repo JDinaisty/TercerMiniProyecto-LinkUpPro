@@ -2,11 +2,7 @@
 using Domain.Entities;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Threading.Tasks;
 
 namespace Persistence.Repositories
 {
@@ -60,7 +56,7 @@ namespace Persistence.Repositories
             foreach (var n in unread)
             {
                 n.IsRead = true;
-                n.ReadAt = DateTime.UtcNow;
+                n.ReadAt = DateTime.Now;
             }
             _dbContext.Notifications.UpdateRange(unread);
             await _dbContext.SaveChangesAsync();

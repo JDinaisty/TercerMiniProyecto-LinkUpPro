@@ -1,15 +1,11 @@
+using Application.DTOs;
 using Application.Interfaces.Services;
 using Application.ViewModels;
 using AutoMapper;
 using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Shared.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace WebApp.Controllers
 {
@@ -76,7 +72,6 @@ namespace WebApp.Controllers
                 feedViewModels = feedViewModels.Where(p => p.IsEdited == lookForEdited).ToList();
             }
 
-            // CORRECCIÓN: Ahora solo llamamos GetCommentsByPostIdAsync. Él se encarga de armar el árbol de respuestas.
             foreach (var post in feedViewModels)
             {
                 post.CurrentUserId = userId;
@@ -136,9 +131,6 @@ namespace WebApp.Controllers
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
-        // ===============================================
-        // MÉTODOS AÑADIDOS PARA EDITAR Y ELIMINAR COMENTARIO
-        // ===============================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -153,23 +145,6 @@ namespace WebApp.Controllers
                 await _commentService.Desactivate(commentId);
             }
             return Redirect(Request.Headers["Referer"].ToString());
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> EditComment(Guid id)
-        {
-            var commentDto = await _commentService.GetByIdAsync(id);
-            if (commentDto == null) return NotFound();
-
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (commentDto.AuthorId.ToString() != userId) return RedirectToAction("AccessDenied", "Account");
-
-            var vm = new CommentViewModel
-            {
-                Id = commentDto.id,
-                Content = commentDto.Content
-            };
-            return View(vm);
         }
 
         [HttpPost]
@@ -187,7 +162,6 @@ namespace WebApp.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // ===============================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]

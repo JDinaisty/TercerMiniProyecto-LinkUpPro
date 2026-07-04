@@ -1,11 +1,6 @@
-﻿using Application.Interfaces.Generics;
+﻿using Application.DTOs;
+using Application.Interfaces.Generics;
 using Application.ViewModels;
-using Shared.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Application.Interfaces.Services
 {

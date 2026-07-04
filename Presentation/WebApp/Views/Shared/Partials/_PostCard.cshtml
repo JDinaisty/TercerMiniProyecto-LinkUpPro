@@ -196,7 +196,19 @@
 
                                                 @if (Model.CurrentUserId == comment.UserId.ToString())
                                                 {
-                                                    <a href="@Url.Action("EditComment", "Home", new { id = comment.Id })" class="text-muted text-decoration-none">Editar</a>
+                                                    if (!comment.isDelete)
+                                                    {
+                                                        <button type="button"
+                                                                class="btn btn-sm btn-outline-primary"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#editCommentModal"
+                                                                data-bs-id="@comment.Id"
+                                                                data-bs-content="@comment.Content">
+                                                            Editar
+                                                        </button>
+                                                    }
+
+
                                                     <form asp-controller="Home" asp-action="DeleteComment" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar comentario?');">
                                                         @Html.AntiForgeryToken()
                                                         <input type="hidden" name="commentId" value="@comment.Id" />
@@ -260,7 +272,16 @@
 
                                                                         @if (Model.CurrentUserId == reply.UserId.ToString())
                                                                         {
-                                                                            <a href="@Url.Action("EditComment", "Home", new { id = reply.Id })" class="text-muted text-decoration-none">Editar</a>
+
+                                                                            <button type="button"
+                                                                                    class="btn btn-sm btn-outline-primary"
+                                                                                    data-bs-toggle="modal"
+                                                                                    data-bs-target="#editCommentModal"
+                                                                                    data-bs-id="@reply.Id"
+                                                                                    data-bs-content="@reply.Content">
+                                                                                Editar
+                                                                            </button>
+
                                                                             <form asp-controller="Home" asp-action="DeleteComment" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar respuesta?');">
                                                                                 @Html.AntiForgeryToken()
                                                                                 <input type="hidden" name="commentId" value="@reply.Id" />
@@ -342,6 +363,36 @@
     </div>
 </div>
 
+<!-- Modal de Bootstrap para Editar Comentario -->
+<div class="modal fade" id="editCommentModal" tabindex="-1" aria-labelledby="editCommentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editCommentModalLabel">Editar Comentario</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Home" asp-action="EditComment" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <!-- El atributo 'name' debe coincidir exactamente con el parámetro del controlador -->
+                    <input type="hidden" id="id" name="id" />
+
+                    <div class="mb-3">
+                        <label for="editCommentContent" class="form-label">Contenido del comentario</label>
+                        <textarea class="form-control" id="content" name="content" rows="3" required maxlength="500"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
 <script>
     if (!window.nestedRepliesScriptLoaded) {
         window.nestedRepliesScriptLoaded = true;
@@ -376,4 +427,25 @@
             }
         });
     }
+
+        // Script para transferir datos al modal de comentarios
+        const editCommentModal = document.getElementById('editCommentModal');
+        if (editCommentModal) {
+            editCommentModal.addEventListener('show.bs.modal', event => {
+                // Botón que activó el modal
+                const button = event.relatedTarget;
+
+                // Extrae la información de los atributos data-bs-*
+                const commentId = button.getAttribute('data-bs-id');
+                const commentContent = button.getAttribute('data-bs-content');
+
+                // Actualiza los campos del formulario dentro del modal
+                const inputId = editCommentModal.querySelector('#id');
+                const textareaContent = editCommentModal.querySelector('#content');
+
+                inputId.value = commentId;
+                textareaContent.value = commentContent;
+            });
+        }
+
 </script>

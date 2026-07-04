@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace Application.ViewModels.BattleshipVMs
+﻿namespace Application.ViewModels.BattleshipVMs
 {
     public class MatchResultVM
     {

@@ -1,8 +1,6 @@
-﻿using Shared.DTOs.User;
-using Application.ViewModels;
+﻿using Application.ViewModels;
 using AutoMapper;
-using System.Linq;
-using System.Collections.Generic;
+using Application.DTOs.User;
 
 namespace Application.Mappings
 {
@@ -19,8 +17,6 @@ namespace Application.Mappings
                 // Se ignora la ruta de la foto porque la seteas manualmente en el controlador.
                 .ForMember(dest => dest.ProfilePicturePath, opt => opt.Ignore());
 
-            // Nota: 'Password' se mapea por defecto al tener el mismo nombre en ambas clases.
-            // 'ConfirmPassword' se ignora automáticamente porque no existe en SaveUserDto.
 
             // Mapeo inverso (de DTO a ViewModel) por si necesitas devolver el modelo a la vista
             CreateMap<SaveUserDto, RegisterVM>()

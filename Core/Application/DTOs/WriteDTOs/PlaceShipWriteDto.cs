@@ -1,12 +1,7 @@
-﻿using Shared.Dtos;
+﻿using Application.Dtos;
 using Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Shared.DTOs
+namespace Application.DTOs
 {
     /// <summary>
     /// DTO utilizado durante la Fase 1 del juego para registrar la posición de un barco.

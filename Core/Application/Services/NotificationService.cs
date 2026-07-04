@@ -2,14 +2,10 @@
 using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
-using Shared.DTOs;
 using Identity.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Application.ViewModels;
 using AutoMapper;
+using Application.DTOs;
 
 namespace Application.Services
 {
@@ -90,7 +86,7 @@ namespace Application.Services
                 await _writeRepo.UpdateAsync(notificationId, n =>
                 {
                     n.IsRead = true;
-                    n.ReadAt = DateTime.UtcNow;
+                    n.ReadAt = DateTime.Now;
                 });
             }
         }
@@ -111,7 +107,7 @@ namespace Application.Services
                 Type = type,
                 ContentId = contentId,
                 IsRead = false,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.Now
             };
 
             await _writeRepo.CreateAsync(notification);

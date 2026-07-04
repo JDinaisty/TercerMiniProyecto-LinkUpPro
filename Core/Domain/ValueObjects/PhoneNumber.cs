@@ -1,16 +1,17 @@
-﻿using System;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace Domain.ValueObjects
 {
     public class PhoneNumber
     {
         public string Value { get; private set; }
+        public string Error { get; private set; }
 
         // El constructor es privado para forzar el uso del método Factory
-        private PhoneNumber(string value)
+        private PhoneNumber(string value, string? error)
         {
             Value = value;
+            Error = error;
         }
 
         /// <summary>
@@ -30,12 +31,15 @@ namespace Domain.ValueObjects
             string patronRD = @"^(809|829|849)\d{7}$";
 
             if (!Regex.IsMatch(cleanNumber, patronRD))
-                throw new ArgumentException("Debe ingresar un número telefónico válido de República Dominicana (ej. 809-123-4567).");
+            {
+                return new PhoneNumber(cleanNumber, "Debe ingresar un número telefónico válido de República Dominicana (ej. 809-123-4567).");
+            }
+                
 
-            // 3. Opcional: Puedes formatear el número limpio para estandarizar cómo se guarda en la base de datos (ej. "809-123-4567")
+            // 3. formatear el número limpio para estandarizar cómo se guarda en la base de datos (ej. "809-123-4567")
             string formattedValue = $"{cleanNumber.Substring(0, 3)}-{cleanNumber.Substring(3, 3)}-{cleanNumber.Substring(6)}";
 
-            return new PhoneNumber(formattedValue);
+            return new PhoneNumber(formattedValue, "");
         }
 
         // Sobrescribimos ToString para que devuelva directamente el valor al imprimir el objeto

@@ -5,11 +5,6 @@ using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Identity.Interfaces;
-using Shared.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Application.Services
 {
@@ -56,7 +51,7 @@ namespace Application.Services
                     Id = m.Id,
                     OpponentName = opp?.UserName ?? "Usuario Desconocido",
                     StartedAt = m.CreatedAt,
-                    DurationHours = (DateTime.UtcNow - m.CreatedAt).TotalHours
+                    DurationHours = (DateTime.Now - m.CreatedAt).TotalHours
                 });
             }
             return result;
@@ -133,7 +128,7 @@ namespace Application.Services
                 Player2Id = Guid.Parse(opponentId),
                 Status = MatchStatus.PlacingShips,
                 CurrentTurnPlayerId = Guid.Parse(creatorId), // El creador tiene el primer turno al empezar a atacar
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.Now
             };
 
             await _matchWriteRepo.CreateAsync(match);
@@ -152,7 +147,7 @@ namespace Application.Services
             {
                 m.Status = MatchStatus.Finished;
                 m.WinnerId = winnerId;
-                m.FinishedAt = DateTime.UtcNow;
+                m.FinishedAt = DateTime.Now;
             });
         }
 
@@ -161,7 +156,7 @@ namespace Application.Services
             var match = await _matchReadRepo.GetByIdAsync(matchId);
             if (match != null && match.Status == MatchStatus.InProgress && match.TurnStartedAt.HasValue)
             {
-                if ((DateTime.UtcNow - match.TurnStartedAt.Value).TotalHours >= 48)
+                if ((DateTime.Now - match.TurnStartedAt.Value).TotalHours >= 48)
                 {
                     // Se rinde automáticamente el jugador que no jugó
                     await SurrenderAsync(matchId, match.CurrentTurnPlayerId.ToString());
@@ -197,7 +192,7 @@ namespace Application.Services
                 StartY = startY,
                 Direction = direction,
                 IsPlaced = true,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.Now
             });
 
             // Verificar si ambos jugadores ya colocaron sus 5 barcos
@@ -209,7 +204,7 @@ namespace Application.Services
                 await _matchWriteRepo.UpdateAsync(matchId, m =>
                 {
                     m.Status = MatchStatus.InProgress;
-                    m.TurnStartedAt = DateTime.UtcNow;
+                    m.TurnStartedAt = DateTime.Now;
                 });
             }
 
@@ -254,7 +249,7 @@ namespace Application.Services
                 }
             }
 
-            var attack = new Attack { Id = Guid.NewGuid(), MatchId = matchId, AttakerId = aId, X = targetX, Y = targetY, IsHit = isHit, CreatedAt = DateTime.UtcNow };
+            var attack = new Attack { Id = Guid.NewGuid(), MatchId = matchId, AttakerId = aId, X = targetX, Y = targetY, IsHit = isHit, CreatedAt = DateTime.Now };
             await _attackWriteRepo.CreateAsync(attack);
 
             // Verificar si ganó (hundió los 5)
@@ -267,13 +262,13 @@ namespace Application.Services
                 {
                     matchFinished = true;
                     winnerId = aId;
-                    await _matchWriteRepo.UpdateAsync(matchId, m => { m.Status = MatchStatus.Finished; m.WinnerId = aId; m.FinishedAt = DateTime.UtcNow; });
+                    await _matchWriteRepo.UpdateAsync(matchId, m => { m.Status = MatchStatus.Finished; m.WinnerId = aId; m.FinishedAt = DateTime.Now; });
                 }
             }
 
             if (!matchFinished)
             {
-                await _matchWriteRepo.UpdateAsync(matchId, m => { m.CurrentTurnPlayerId = opponentId; m.TurnStartedAt = DateTime.UtcNow; });
+                await _matchWriteRepo.UpdateAsync(matchId, m => { m.CurrentTurnPlayerId = opponentId; m.TurnStartedAt = DateTime.Now; });
             }
 
             return new AttackResultDto(attack.Id, isHit, isSunk, matchFinished, winnerId);

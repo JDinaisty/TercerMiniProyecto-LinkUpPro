@@ -1,14 +1,9 @@
 ﻿using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
-using Domain.Entities;
 using Domain.Enums;
-using Shared.DTOs;
 using Identity.Interfaces;
 using AutoMapper;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using Application.DTOs;
 
 namespace Application.Services
 {

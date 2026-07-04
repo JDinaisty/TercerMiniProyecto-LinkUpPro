@@ -3,11 +3,7 @@ using Application.ViewModels.BattleshipVMs;
 using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace WebApp.Controllers
 {
@@ -16,7 +12,6 @@ namespace WebApp.Controllers
     {
         private readonly IBattleshipService _battleshipService;
 
-        // Cero repositorios inyectados, cumpliendo estrictamente con Onion Architecture
         public BattleshipController(IBattleshipService battleshipService)
         {
             _battleshipService = battleshipService;
@@ -26,7 +21,6 @@ namespace WebApp.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            // Toda la lógica y consultas se delegaron al servicio
             var activeMatches = await _battleshipService.GetActiveMatchesAsync(userId);
             var historyMatches = await _battleshipService.GetHistoryMatchesAsync(userId);
 
@@ -46,6 +40,7 @@ namespace WebApp.Controllers
                 Id = m.Id,
                 OpponentName = m.OpponentName,
                 StartedAt = m.StartedAt,
+                FinishedAt = m.FinishedAt.Value,
                 DurationHours = m.DurationHours,
                 Result = m.Result,
                 Winner = m.WinnerName
@@ -186,6 +181,51 @@ namespace WebApp.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             await _battleshipService.SurrenderAsync(matchId, userId);
             return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> MatchResult(Guid id, string mode = "MyAttacks")
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            // Verificamos si la partida pertenece al historial del usuario
+            var historyMatches = await _battleshipService.GetHistoryMatchesAsync(userId);
+            var matchInfo = historyMatches.FirstOrDefault(m => m.Id == id);
+
+            if (matchInfo == null)
+                return RedirectToAction(nameof(Index));
+
+            var match = await _battleshipService.GetByIdAsync(id);
+            var oppId = match.Player1Id.ToString() == userId ? match.Player2Id : match.Player1Id;
+
+            var vm = new MatchResultVM
+            {
+                MatchId = id,
+                Mode = mode,
+                OpponentName = matchInfo.OpponentName,
+                Result = matchInfo.Result
+            };
+
+            // Lógica condicional según el tablero que el usuario quiera visualizar
+            if (mode == "MyAttacks")
+            {
+                var attacks = await _battleshipService.GetAttackBoardAsync(id, userId);
+                vm.Attacks = attacks.Select(a => new AttackItemVM { X = a.TargetX, Y = a.TargetY, IsHit = a.IsHit }).ToList();
+            }
+            else if (mode == "OpponentAttacks")
+            {
+                var attacks = await _battleshipService.GetAttackBoardAsync(id, oppId.ToString());
+                vm.Attacks = attacks.Select(a => new AttackItemVM { X = a.TargetX, Y = a.TargetY, IsHit = a.IsHit }).ToList();
+            }
+            else if (mode == "MyShips")
+            {
+                var ships = await _battleshipService.GetPlacedShipsAsync(id, userId);
+                var opponentAttacks = await _battleshipService.GetAttackBoardAsync(id, oppId.ToString());
+
+                vm.Ships = ships.Select(s => new ShipItemVM { Size = s.Size, StartX = s.StartX, StartY = s.StartY, Direction = s.Direction }).ToList();
+                vm.Attacks = opponentAttacks.Select(a => new AttackItemVM { X = a.TargetX, Y = a.TargetY, IsHit = a.IsHit }).ToList();
+            }
+
+            return View(vm);
         }
     }
 }

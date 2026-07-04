@@ -25,6 +25,8 @@ builder.Services.AddSession(opt =>
     opt.Cookie.HttpOnly = true;
 });
 
+builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
+
 builder.Services.AddApplicationLayer();
 builder.Services.AddIdentityLayerIocForWenApp(builder.Configuration);
 builder.Services.AddPersistenceLayerIocForWenApp(builder.Configuration);

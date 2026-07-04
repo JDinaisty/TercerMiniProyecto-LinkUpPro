@@ -1,0 +1,92 @@
+﻿@model Application.ViewModels.BattleshipVMs.MatchResultVM
+@{
+    ViewData["Title"] = "Resultado de Partida";
+    Layout = "_LayoutBattleship";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 text-center">
+        <h4 class="fw-bold mb-4">
+            Resultado vs @Model.OpponentName
+            <span class="badge @(Model.Result == "Ganada" ? "bg-success" : "bg-danger")">@Model.Result</span>
+        </h4>
+
+        <!-- Botones de navegación de tableros -->
+        <div class="mb-4 d-flex justify-content-center gap-3 flex-wrap">
+            <a asp-action="MatchResult" asp-route-id="@Model.MatchId" asp-route-mode="MyAttacks"
+               class="btn @(Model.Mode == "MyAttacks" ? "btn-primary" : "btn-outline-primary") fw-bold">
+                <i class="bi bi-crosshair"></i> Mi tablero de ataque
+            </a>
+
+            <a asp-action="MatchResult" asp-route-id="@Model.MatchId" asp-route-mode="OpponentAttacks"
+               class="btn @(Model.Mode == "OpponentAttacks" ? "btn-danger" : "btn-outline-danger") fw-bold">
+                <i class="bi bi-radar"></i> Tablero del oponente
+            </a>
+
+            <a asp-action="MatchResult" asp-route-id="@Model.MatchId" asp-route-mode="MyShips"
+               class="btn @(Model.Mode == "MyShips" ? "btn-secondary" : "btn-outline-secondary") fw-bold">
+                <i class="bi bi-ship"></i> Mi tablero de posicionamiento
+            </a>
+        </div>
+
+        <!-- Tablero 12x12 Estático (Sin interacciones) -->
+        <div class="battle-board d-inline-grid p-2 bg-secondary rounded shadow mb-4" style="grid-template-columns: repeat(12, 40px); gap: 2px;">
+            @for (int y = 0; y < 12; y++)
+            {
+                for (int x = 0; x < 12; x++)
+                {
+                    string bgClass = "bg-light";
+                    string icon = "";
+
+                    if (Model.Mode == "MyShips")
+                    {
+                        // 1. Dibujar los barcos propios
+                        bool hasShip = false;
+                        foreach (var s in Model.Ships)
+                        {
+                            for (int i = 0; i < s.Size; i++)
+                            {
+                                int cx = s.Direction == Domain.Enums.ShipDirection.Left ? s.StartX - i : (s.Direction == Domain.Enums.ShipDirection.Right ? s.StartX + i : s.StartX);
+                                int cy = s.Direction == Domain.Enums.ShipDirection.Up ? s.StartY - i : (s.Direction == Domain.Enums.ShipDirection.Down ? s.StartY + i : s.StartY);
+                                if (cx == x && cy == y) hasShip = true;
+                            }
+                        }
+
+                        if (hasShip)
+                        {
+                            bgClass = "bg-dark text-white";
+                            icon = "<i class='bi bi-square-fill' style='font-size:0.8rem;'></i>";
+                        }
+
+                        // 2. Superponer ataques del oponente (acertados y fallados)
+                        var attack = Model.Attacks.FirstOrDefault(a => a.X == x && a.Y == y);
+                        if (attack != null)
+                        {
+                            bgClass = attack.IsHit ? "bg-danger" : "bg-success";
+                            icon = attack.IsHit ? "<i class='bi bi-explosion text-white' style='font-size:1.2rem;'></i>" : "<i class='bi bi-water text-white' style='font-size:1.2rem;'></i>";
+                        }
+                    }
+                    else
+                    {
+                        // Modo "Mi Ataque" o "Ataque del Oponente"
+                        var attack = Model.Attacks.FirstOrDefault(a => a.X == x && a.Y == y);
+                        if (attack != null)
+                        {
+                            bgClass = attack.IsHit ? "bg-danger" : "bg-success";
+                            icon = attack.IsHit ? "<i class='bi bi-explosion text-white' style='font-size:1.2rem;'></i>" : "<i class='bi bi-water text-white' style='font-size:1.2rem;'></i>";
+                        }
+                    }
+
+                    <div class="board-cell border border-dark @bgClass d-flex align-items-center justify-content-center"
+                         style="width: 40px; height: 40px;">
+                        @Html.Raw(icon)
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="d-flex justify-content-center mt-3">
+            <a asp-action="Index" class="btn btn-outline-light"><i class="bi bi-arrow-left"></i> Volver Atrás</a>
+        </div>
+    </div>
+</div>

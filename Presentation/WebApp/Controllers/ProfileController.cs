@@ -7,12 +7,7 @@ using Domain.Enums;
 using Identity.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Shared.DTOs.User;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace WebApp.Controllers
 {
@@ -63,7 +58,6 @@ namespace WebApp.Controllers
             return View(profile);
         }
 
-        // 🔒 Perfil de un Amigo (Solo Lectura con Publicaciones)
         [HttpGet]
         public async Task<IActionResult> Friend(string? userId, string? username)
         {
@@ -96,7 +90,7 @@ namespace WebApp.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // 3. 🔒 SEGURIDAD RÚBRICA: Validar que EXISTA una amistad activa
+            // 3.Validar que EXISTA una amistad activa
             var activeFriends = await _friendshipService.GetActiveFriendsAsync(currentId);
             bool isFriend = activeFriends != null && activeFriends.Any(f => f.id == targetUser.Id);
 

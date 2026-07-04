@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace Application.ViewModels
+﻿namespace Application.ViewModels
 {
     public class FriendProfileVM
     {

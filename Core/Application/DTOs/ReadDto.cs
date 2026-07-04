@@ -1,4 +1,4 @@
-namespace Shared.Dtos;
+namespace Application.Dtos;
 
 /// <summary>
 /// Clase abstracta (record) base que representa los DTOs utilizados para lectura (Consultas).

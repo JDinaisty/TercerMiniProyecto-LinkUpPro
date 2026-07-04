@@ -4,7 +4,6 @@
 */
 
 body {
-    /* Un color de fondo muy suave para que la tarjeta blanca resalte */
     background-color: #f8f9fa;
 }
 
@@ -18,7 +17,6 @@ body {
     width: 100%;
     border-radius: 1rem;
     border: none;
-    /* Sombra difuminada elegante */
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     background-color: #ffffff;
 }

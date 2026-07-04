@@ -3,11 +3,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Threading.Tasks;
 
 namespace Infrastructure.Persistence.Repositories
 {
@@ -39,7 +35,7 @@ namespace Infrastructure.Persistence.Repositories
                 UpdateAction(entity);
 
                 // Asumo que tu BaseEntity tiene esta propiedad
-                entity.UpdatedAt = DateTime.UtcNow; 
+                entity.UpdatedAt = DateTime.Now; 
 
                 _dbContext.FriendRequests.Update(entity);
                 await _dbContext.SaveChangesAsync();

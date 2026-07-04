@@ -23,7 +23,6 @@
     <div class="card-body p-4 border-top bg-light">
         <!-- Buscador unificado hacia la misma acción Create -->
         <form asp-action="Create" method="get" class="d-flex gap-2 mb-2">
-            <!-- Pasamos el currentUser como un campo oculto para que viaje junto con el formulario -->
             <input type="hidden" name="currentUser" value="@currentUserId" />
 
             <!-- El name="userName" coincidirá exactamente con el parámetro del controlador -->

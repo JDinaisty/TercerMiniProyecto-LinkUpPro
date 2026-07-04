@@ -1,11 +1,6 @@
-﻿using Shared.DTOs.User;
+﻿using Application.DTOs.User;
 using Application.ViewModels;
 using AutoMapper;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Application.Mappings
 {

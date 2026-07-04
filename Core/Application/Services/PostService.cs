@@ -1,14 +1,9 @@
-﻿using Application.Interfaces.Repositories;
+﻿using Application.DTOs;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Identity.Interfaces;
-using Shared.DTOs;
-using Shared.DTOs.User;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Application.Services
 {
@@ -46,7 +41,7 @@ namespace Application.Services
                 ContentUrl = contentUrl,
                 Privacy = dto.Privacy,
                 AllowComments = dto.AllowComments,
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = DateTime.Now,
                 IsActive = true
             };
 

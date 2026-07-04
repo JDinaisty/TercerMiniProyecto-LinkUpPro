@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.ExternalServices;
 using Shared.Services;
-using System.Runtime.CompilerServices;
 
 namespace Infrastructure.Shared
 {

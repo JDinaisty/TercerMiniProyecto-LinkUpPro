@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml.Linq;
-using Domain.Enums;
-using static System.Collections.Specialized.BitVector32;
+﻿using Domain.Enums;
 
 namespace Domain.Entities
 {

@@ -1,13 +1,11 @@
-﻿using Application.Interfaces.Repositories;
+﻿using Application.DTOs;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Application.ViewModels;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Enums;
 using Identity.Interfaces;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Shared.DTOs; // Ajusta según tu namespace real de DTOs
 
 namespace Application.Services
 {
@@ -67,7 +65,7 @@ namespace Application.Services
             var request = new FriendRequest
             {
                 Id = Guid.NewGuid(),
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = DateTime.Now,
                 SenderId = dto.SenderId,
                 ReceverId = dto.ReceiverId,
                 Status = FriendShipRequestStatus.Pending,
@@ -108,7 +106,7 @@ namespace Application.Services
             await _friendRequestWriteRepository.UpdateAsync(requestId, req =>
             {
                 req.Status = FriendShipRequestStatus.Accepted;
-                req.RespondedAt = DateTime.UtcNow;
+                req.RespondedAt = DateTime.Now;
             });
 
             var friendships = await _friendshipReadRepository.GetAllAsync(f =>
@@ -129,7 +127,7 @@ namespace Application.Services
                 await _friendshipWriteRepository.CreateAsync(new Friendship
                 {
                     Id = Guid.NewGuid(),
-                    CreatedAt = DateTime.UtcNow,
+                    CreatedAt = DateTime.Now,
                     UserId = request.SenderId,
                     FriendId = request.ReceverId,
                     Status = FriendShipRequestStatus.Accepted
@@ -147,7 +145,7 @@ namespace Application.Services
             await _friendRequestWriteRepository.UpdateAsync(requestId, req =>
             {
                 req.Status = FriendShipRequestStatus.Rejected;
-                req.RespondedAt = DateTime.UtcNow;
+                req.RespondedAt = DateTime.Now;
             });
         }
 
@@ -161,7 +159,7 @@ namespace Application.Services
             await _friendRequestWriteRepository.UpdateAsync(requestId, req =>
             {
                 req.Status = FriendShipRequestStatus.Cancelled;
-                req.CancelldAt = DateTime.UtcNow; // Ajustado a tu error de tipeo (CancelldAt)
+                req.CancelldAt = DateTime.Now; // Ajustado a tu error de tipeo (CancelldAt)
             });
         }
 

@@ -1,14 +1,11 @@
 ﻿using Application.Interfaces.Repositories;
 using Application.Interfaces.Repositories.BattleshipMatch.Read;
-using Application.Interfaces.Services;
-using Application.Services;
 using Infrastructure.Data;
 using Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Repositories;
-using System.Runtime.CompilerServices;
 
 namespace Infrastructure.Identity
 {

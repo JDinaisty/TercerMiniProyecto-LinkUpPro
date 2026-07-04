@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
 using Domain.Entities;
-using Shared.DTOs;
 using Application.ViewModels;
 using System;
+using Application.DTOs;
 
 namespace Application.Mappings
 {
@@ -10,9 +10,9 @@ namespace Application.Mappings
     {
         public FriendsProfile()
         {
-            // =========================================================================
+
             // 1. ENTIDAD -> DTO DE LECTURA
-            // =========================================================================
+
             // Como FriendReadDto es un record posicional sin constructor vacío,
             // utilizamos ConstructUsing para instanciarlo con seguridad.
             CreateMap<Friendship, FriendReadDto>()
@@ -26,10 +26,8 @@ namespace Application.Mappings
                 ));
 
 
-            // =========================================================================
-            // 2. DTOS DE LECTURA -> VIEWMODELS
-            // =========================================================================
 
+            // 2. DTOS DE LECTURA -> VIEWMODELS
             // Mapeo desde el DTO del Servicio de Amigos hacia el Item individual de la lista/dropdown
             CreateMap<FriendProfileReadDto, FriendItemVM>()
                 .ForMember(dest => dest.FriendId, opt => opt.MapFrom(src => src.id.ToString()))

@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using Shared.DTOs.User;
 using Application.ViewModels;
+using Application.DTOs.User;
 
 namespace Application.Mappings.DtosAndViewMoldels
 {

@@ -3,15 +3,10 @@ using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Threading.Tasks;
 
 namespace Persistence.Repositories
 {
-    // CORRECCIÓN: El repositorio ya NO usa UserManager ni IMapper. Solo DbContext.
     public class PostRepository : IPostReadRepository, IPostWriteRepository
     {
         private readonly ApplicationDBContext _dbContext;
@@ -21,9 +16,9 @@ namespace Persistence.Repositories
             _dbContext = dbContext;
         }
 
-        // ==========================================
+
         // MÉTODOS DE ESCRITURA (Write Repository)
-        // ==========================================
+
         public async Task CreateAsync(Post entity)
         {
             await _dbContext.Set<Post>().AddAsync(entity);
@@ -35,7 +30,6 @@ namespace Persistence.Repositories
             var entity = await _dbContext.Set<Post>().FirstOrDefaultAsync(x => x.Id == postId);
             if (entity != null)
             {
-                // CORRECCIÓN: Borrado lógico, no físico (Remove)
                 entity.IsActive = false; 
                 _dbContext.Update(entity);
                 await _dbContext.SaveChangesAsync();
@@ -49,7 +43,7 @@ namespace Persistence.Repositories
             {
                 UpdateAction(entity);
                 entity.IsEdited = true; // Marcamos que fue editado
-                entity.UpdatedAt = DateTime.UtcNow;
+                entity.UpdatedAt = DateTime.Now;
                 _dbContext.Update(entity);
                 await _dbContext.SaveChangesAsync();
             }
@@ -61,9 +55,9 @@ namespace Persistence.Repositories
             await _dbContext.SaveChangesAsync();
         }
 
-        // ==========================================
+
         // MÉTODOS DE LECTURA (Read Repository)
-        // ==========================================
+
         public async Task<IReadOnlyList<Post>> GetFeedForUserAsync(string userId, List<string> activeFriendIds)
         {
             Guid userGuid = Guid.Parse(userId);

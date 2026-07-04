@@ -3,31 +3,27 @@ using Application.ViewModels;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace WebApp.Controllers
 {
-    [Authorize] // 🔒 SEGURIDAD: Protege la ruta completa a nivel de clase
+    [Authorize] 
     public class FriendsController : Controller
     {
         private readonly IFriendshipService _friendshipService; 
         private readonly IPostService _postService;
-        private readonly ICommentService _commentService; // <-- AÑADIDO: Servicio de comentarios
+        private readonly ICommentService _commentService; 
         private readonly IMapper _mapper;
 
         public FriendsController(
             IFriendshipService friendshipService,
             IPostService postService,
-            ICommentService commentService, // <-- AÑADIDO
+            ICommentService commentService, 
             IMapper mapper)
         {
             _friendshipService = friendshipService;
             _postService = postService;
-            _commentService = commentService; // <-- AÑADIDO
+            _commentService = commentService;
             _mapper = mapper;
         }
 
@@ -36,7 +32,6 @@ namespace WebApp.Controllers
         {
             var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            // 🔒 SEGURIDAD: Redirigir al login si se perdió la sesión o el Claim
             if (string.IsNullOrEmpty(currentUserId))
             {
                 return RedirectToAction("Login", "Account");
@@ -45,7 +40,6 @@ namespace WebApp.Controllers
             // 1. Obtener la lista de amigos enriquecida desde el servicio (Onion Layer)
             var activeFriendsDtos = await _friendshipService.GetActiveFriendsAsync(currentUserId);
 
-            // 🔒 SEGURIDAD: Protección contra manipulación de URL
             if (!string.IsNullOrEmpty(friendId) && (activeFriendsDtos == null || !activeFriendsDtos.Any(f => f.id.ToString() == friendId)))
             {
                 return RedirectToAction("AccessDenied", "Account");

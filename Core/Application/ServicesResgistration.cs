@@ -18,8 +18,6 @@ namespace Application
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<IFriendshipService, FriendshipService>();
 
-
-            // Aquí puedes añadir AutoMapper, validadores, etc.
             return services;
         }
     }

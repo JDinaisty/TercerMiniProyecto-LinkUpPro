@@ -1,6 +1,4 @@
-﻿using Shared.DTOs;
-using Shared.DTOs.User;
-using Application.Interfaces.Services;
+﻿using Application.Interfaces.Services;
 using Identity.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
@@ -9,6 +7,7 @@ using System.Text;
 using Identity.Interfaces;
 using Domain.ValueObjects;
 using Application.DTOs.User;
+using Application.DTOs;
 
 namespace Identity.Services
 {
@@ -88,6 +87,13 @@ namespace Identity.Services
 
             var Phone = PhoneNumber.Create(saveDto.Phone);
 
+            if (!String.IsNullOrWhiteSpace(Phone.Error))
+            {
+                responseDto.HasError = true;
+                responseDto.Error = Phone.Error;
+                return responseDto;
+            }
+
             ApplicationUser user = new ApplicationUser()
             {
                 Name = saveDto.Name,
@@ -117,7 +123,7 @@ namespace Identity.Services
             else
             {
                 responseDto.HasError = true;
-                responseDto.Error = $"Ocurrio un error el registrar el usuario";
+                responseDto.Error = $"Ocurrio un error el registrar el usuario, aegurese de registrar coorrectamente todos los datos y colocar una contraseña correcta con Mayusculas, minusculas, numeros y caracteres especiales";
                 return responseDto;
             }
 
@@ -143,6 +149,13 @@ namespace Identity.Services
             }
 
             var Phone = PhoneNumber.Create(saveDto.Phone);
+
+            if (!String.IsNullOrWhiteSpace(Phone.Error))
+            {
+                responseDto.HasError = true;
+                responseDto.Error = Phone.Error;
+                return responseDto;
+            }
 
             user.Name = saveDto.Name;
             user.LastName = saveDto.LastName;
@@ -376,9 +389,9 @@ namespace Identity.Services
             // 3. Estructurar el DTO de envío mapeando correctamente las propiedades del objeto 'user'
             var emailRequest = new EmailRequestDto()
             {
-                To = user.Email, // Corregido: antes apuntaba a 'saveDto.Email' (inexistente)
+                To = user.Email,
                 Subject = "Email verification",
-                HtmlBody = _emailService.HtmlBodyCreateDefault(user.UserName, verificationUri) // Corregido: antes apuntaba a 'user' antes de ser declarado
+                HtmlBody = _emailService.HtmlBodyCreateDefault(user.UserName, verificationUri)
             };
 
             // 4. Enviar el correo electrónico
@@ -426,7 +439,6 @@ namespace Identity.Services
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
-            // CORRECCIÓN 1: El controlador es 'Account', no 'Login'
             var route = "Account/ActivateAccount";
             var completeUrl = new Uri(string.Concat($"{origin}/", route));
 
@@ -441,13 +453,12 @@ namespace Identity.Services
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
             token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
-            // CORRECCIÓN 2: El controlador es 'Account', no 'Login'
             var route = "Account/ResetPassword";
             var completeUrl = new Uri(string.Concat($"{origin}/", route));
 
             var resetUri = QueryHelpers.AddQueryString(completeUrl.ToString(), "userId", user.Id);
 
-            // CORRECCIÓN 3: Pasar 'resetUri' (que ya tiene el userId), NO 'completeUrl.ToString()'
+
             resetUri = QueryHelpers.AddQueryString(resetUri, "token", token);
 
             return resetUri;

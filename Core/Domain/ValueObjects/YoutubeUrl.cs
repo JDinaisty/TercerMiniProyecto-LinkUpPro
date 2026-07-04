@@ -1,5 +1,4 @@
-﻿using System;
-using System.Text.RegularExpressions; // Necesario para usar Regex
+﻿using System.Text.RegularExpressions; // Necesario para usar Regex
 
 namespace Domain.ValueObjects
 {

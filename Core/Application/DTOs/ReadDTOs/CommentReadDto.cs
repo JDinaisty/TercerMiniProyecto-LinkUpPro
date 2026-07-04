@@ -1,7 +1,6 @@
-﻿using Shared.Dtos;
-using System;
+﻿using Application.Dtos;
 
-namespace Shared.DTOs
+namespace Application.DTOs
 {
     /// <summary>
     /// DTO para mostrar un comentario o respuesta.

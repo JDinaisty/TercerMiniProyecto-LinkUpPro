@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using Domain.Entities;
-using Shared.DTOs;
 using Application.ViewModels;
+using Application.DTOs;
 
 namespace Application.Mappings
 {
@@ -16,7 +16,7 @@ namespace Application.Mappings
                     string.Empty, // Se llenará en el servicio
                     string.Empty, // Se llenará en el servicio
                     null,         // Se llenará en el servicio
-                    src.ReceverId, // Ojo: Usa el nombre exacto de tu entidad (ReceverId)
+                    src.ReceverId,
                     string.Empty, // Se llenará en el servicio
                     string.Empty, // Se llenará en el servicio
                     null,         // Se llenará en el servicio

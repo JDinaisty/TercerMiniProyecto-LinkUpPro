@@ -1,12 +1,7 @@
-﻿using Shared.Dtos;
+﻿using Application.Dtos;
 using Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Shared.DTOs
+namespace Application.DTOs
 {
     /// <summary>
     /// DTO para la creación y actualización de publicaciones (Posts).

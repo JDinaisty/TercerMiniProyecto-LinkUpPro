@@ -1,4 +1,4 @@
-using Shared.Dtos;
+using Application.Dtos;
 
 namespace Application.Interfaces.Generics;
 /// <summary>

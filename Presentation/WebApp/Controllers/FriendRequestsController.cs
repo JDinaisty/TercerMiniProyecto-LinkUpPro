@@ -1,14 +1,13 @@
-﻿using Application.Interfaces.Services;
+﻿using Application.DTOs;
+using Application.Interfaces.Services;
 using Application.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Shared.DTOs;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace WebApp.Controllers
 {
-    [Authorize] // 🔒 SEGURIDAD: Toda la gestión de solicitudes debe estar protegida
+    [Authorize] 
     public class FriendRequestsController : Controller
     {
         public readonly IFriendRequestService _friendRequestService;
@@ -18,8 +17,6 @@ namespace WebApp.Controllers
             _friendRequestService = friendRequestService;
         }
 
-        // 🔒 SEGURIDAD: Eliminamos 'currentUser' como parámetro de TODAS las acciones.
-        // Esto previene manipulación de URLs donde el usuario A intenta ver/modificar solicitudes del usuario B.
         public async Task<IActionResult> Index()
         {
             var currentUser = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -51,7 +48,7 @@ namespace WebApp.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken] // 🔒 SEGURIDAD: Agregada protección CSRF faltante
+        [ValidateAntiForgeryToken] 
         public async Task<IActionResult> SendRequest(string ReceiverId)
         {
             var currentUser = User.FindFirstValue(ClaimTypes.NameIdentifier);

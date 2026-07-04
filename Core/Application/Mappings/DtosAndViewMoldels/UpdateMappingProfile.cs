@@ -1,8 +1,4 @@
-﻿using Shared.DTOs.User;
-using Application.ViewModels;
-using AutoMapper;
-using System.Linq;
-using System.Collections.Generic;
+﻿using AutoMapper;
 using Application.DTOs.User;
 using Application.ViewModels.AuthVMs;
 
@@ -17,7 +13,7 @@ namespace Application.Mappings
                 // Se toma el primer rol de la lista. Si es null o está vacía, se asigna "User".
                 .ForMember(dest => dest.Role, opt => opt.Ignore())
 
-                // Se ignora la ruta de la foto porque la seteas manualmente en el controlador.
+                // Se ignora la ruta de la foto porque la seteo manualmente en el controlador.
                 .ForMember(dest => dest.ProfilePicturePath, opt => opt.Ignore())
                 .ReverseMap();
         }

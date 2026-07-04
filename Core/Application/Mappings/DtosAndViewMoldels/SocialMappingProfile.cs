@@ -1,10 +1,9 @@
-﻿using Application.ViewModels;
+﻿using Application.DTOs;
+using Application.ViewModels;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.ValueObjects;
-using Shared.DTOs;
-using System;
 
 namespace Application.Mappings
 {
@@ -54,7 +53,7 @@ namespace Application.Mappings
         // Helper para mostrar "Hace X minutos/horas"
         private static string CalculateTimeAgo(DateTime date)
         {
-            var span = DateTime.UtcNow - date;
+            var span = DateTime.Now - date;
             if (span.Days > 30) return date.ToString("dd MMM yyyy");
             if (span.Days > 0) return $"Hace {span.Days} días";
             if (span.Hours > 0) return $"Hace {span.Hours} horas";

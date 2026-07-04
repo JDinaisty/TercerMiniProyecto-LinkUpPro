@@ -12,7 +12,6 @@
     <!-- Estilos generales del sitio -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
-    <!-- Renderizado de sección de estilos específicos de cada vista (Opcional) -->
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="d-flex flex-column h-100 bg-light">
@@ -50,7 +49,6 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
-    <!-- Renderizado de scripts específicos de la vista (Validaciones, JS de contraseñas, etc.) -->
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

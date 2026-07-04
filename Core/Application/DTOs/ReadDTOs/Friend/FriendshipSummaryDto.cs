@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Shared.DTOs
+﻿namespace Application.DTOs
 {
     /// <summary>
     /// DTO simple para devolver los totales del resumen de la pantalla Amigos.

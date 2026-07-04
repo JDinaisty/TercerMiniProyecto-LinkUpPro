@@ -1,14 +1,10 @@
-﻿using Application.Interfaces.Repositories;
+﻿using Application.DTOs;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Application.ViewModels;
 using AutoMapper;
 using Domain.Entities;
 using Identity.Interfaces;
-using Shared.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Application.Services
 {
@@ -36,7 +32,7 @@ namespace Application.Services
                 ParentCommentId = dto.ParentCommentId,
                 Content = dto.Content,
                 UserId = dto.UserId,
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = DateTime.Now,
                 IsActive = true
             });
         }
@@ -84,6 +80,7 @@ namespace Application.Services
                     vm.AuthorName = "Usuario";
                     vm.AuthorUsername = "eliminado";
                     vm.AuthorProfilePicture = null;
+                    vm.isDelete = true;
                 }
                 else
                 {
@@ -94,6 +91,7 @@ namespace Application.Services
                         vm.AuthorName = $"{user.Name} {user.LastName}";
                         vm.AuthorUsername = user.UserName;
                         vm.AuthorProfilePicture = user.ProfilePicturePath;
+                        vm.isDelete = false;
                     }
                 }
 

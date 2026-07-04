@@ -1,10 +1,7 @@
 ﻿using Application.Interfaces.Services;
-using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace WebApp.Controllers
 {
@@ -62,7 +59,7 @@ namespace WebApp.Controllers
 
             // 1. Buscamos la notificación de forma segura
             var notification = await _notificationService.GetByIdAndUserAsync(id, userId);
-            if (notification == null || notification.ReferenceId.ToString() == null) // Ajusta según la propiedad de tu DTO (en tu record usas id o ContentId)
+            if (notification == null || notification.ReferenceId.ToString() == null)
             {
                 TempData["ErrorMessage"] = "El contenido relacionado con esta notificación ya no se encuentra disponible para usted.";
                 return RedirectToAction(nameof(Index));
